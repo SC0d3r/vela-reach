@@ -430,11 +430,14 @@ function drawCometTail(ctx, site) {
   ctx.fill();
 }
 
-function drawGate(ctx, gate, state) {
-  const lit = Math.min(6, state.relics || 0);
-  const x = gate.x;
-  const y = gate.y;
-  const r = gate.radius;
+function drawGate(ctx, gate, state, view = null) {
+  const x = view ? view.x : gate.x;
+  const y = view ? view.y : gate.y;
+  const r = view ? view.radius : gate.radius;
+  const k = Math.max(1, r / 90);
+  const lit = view
+    ? Math.min(6, view.ignite ?? 0)
+    : (state.gateOpen ? 6 : Math.min(6, state.relics || 0));
   const glow = ctx.createRadialGradient(x, y, 6, x, y, r * 2.6);
   glow.addColorStop(0, "rgba(111,242,255,0.10)");
   glow.addColorStop(0.5, "rgba(255,179,71,0.07)");
@@ -446,12 +449,39 @@ function drawGate(ctx, gate, state) {
 
   ctx.save();
   ctx.strokeStyle = "rgba(111,242,255,0.24)";
-  ctx.lineWidth = 1;
-  ctx.setLineDash([2, 7]);
+  ctx.lineWidth = 1.2 * k;
+  ctx.setLineDash([3 * k, 9 * k]);
+  ctx.lineDashOffset = -clock * 10 * k;
   ctx.beginPath();
-  ctx.arc(x, y, r + 9, 0, Math.PI * 2);
+  ctx.arc(x, y, r + 9 * k, 0, Math.PI * 2);
   ctx.stroke();
   ctx.setLineDash([]);
+  ctx.restore();
+
+  if (view) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(clock * 0.06);
+    ctx.strokeStyle = "rgba(255,179,71,0.18)";
+    ctx.lineWidth = 2 * k;
+    ctx.setLineDash([26 * k, 30 * k]);
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 26 * k, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(111,242,255,0.16)";
+    ctx.lineWidth = 1.5 * k;
+    ctx.setLineDash([2 * k, 12 * k]);
+    ctx.lineDashOffset = clock * 18 * k;
+    ctx.beginPath();
+    ctx.arc(x, y, r - 18 * k, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
 
   const torus = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
   torus.addColorStop(0, "#ffd27a");
@@ -459,7 +489,7 @@ function drawGate(ctx, gate, state) {
   torus.addColorStop(0.72, "#6ff2ff");
   torus.addColorStop(1, "#2a7f95");
   ctx.strokeStyle = torus;
-  ctx.lineWidth = 7;
+  ctx.lineWidth = 7 * Math.max(1, r / 120);
   ctx.shadowColor = "rgba(255,179,71,0.45)";
   ctx.shadowBlur = 18;
   ctx.beginPath();
@@ -472,22 +502,28 @@ function drawGate(ctx, gate, state) {
     const sx = x + Math.cos(angle) * r;
     const sy = y + Math.sin(angle) * r;
     const on = i < lit;
+    const w = 6 * k;
+    const h = 12 * k;
     ctx.save();
     ctx.translate(sx, sy);
     ctx.rotate(angle);
     if (on) {
+      const slot = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+      slot.addColorStop(0, "#ffd27a");
+      slot.addColorStop(0.5, "#ffb347");
+      slot.addColorStop(1, "#6ff2ff");
+      ctx.fillStyle = slot;
       ctx.shadowColor = "#ffb347";
-      ctx.shadowBlur = 12;
-      ctx.fillStyle = "#ffd27a";
+      ctx.shadowBlur = 14 * k;
     } else {
       ctx.fillStyle = "rgba(8,14,24,0.9)";
     }
     ctx.beginPath();
-    ctx.roundRect(-3, -6, 6, 12, 2);
+    ctx.roundRect(-w / 2, -h / 2, w, h, 2 * k);
     ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = on ? "rgba(255,244,204,0.9)" : "rgba(120,200,255,0.35)";
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = on ? "rgba(158,247,255,0.95)" : "rgba(120,200,255,0.35)";
+    ctx.lineWidth = 1.2 * k;
     ctx.stroke();
     ctx.restore();
   }
@@ -498,20 +534,19 @@ function drawGate(ctx, gate, state) {
   core.addColorStop(1, "rgba(2,4,10,0.62)");
   ctx.fillStyle = core;
   ctx.beginPath();
-  ctx.arc(x, y, r - 5, 0, Math.PI * 2);
+  ctx.arc(x, y, r - 5 * k, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.save();
   ctx.strokeStyle = "rgba(255,255,255,0.30)";
-  ctx.lineWidth = 1;
+  ctx.lineWidth = Math.max(1, k);
   for (let i = 0; i < 12; i += 1) {
     const a = (i / 12) * Math.PI * 2;
     ctx.beginPath();
-    ctx.moveTo(x + Math.cos(a) * (r - 13), y + Math.sin(a) * (r - 13));
-    ctx.lineTo(x + Math.cos(a) * (r - 8), y + Math.sin(a) * (r - 8));
+    ctx.moveTo(x + Math.cos(a) * (r - 13 * k), y + Math.sin(a) * (r - 13 * k));
+    ctx.lineTo(x + Math.cos(a) * (r - 8 * k), y + Math.sin(a) * (r - 8 * k));
     ctx.stroke();
   }
-  ctx.restore();
   ctx.restore();
 }
 
@@ -885,6 +920,85 @@ function drawScanScene(ctx, state) {
   drawShipLayer(ctx, state);
 }
 
+function drawGateScene(ctx, state) {
+  labelHits = [];
+  drawBackground(ctx);
+  drawStars(ctx, state.seed || 1);
+  const view = state.gateView || { x: 640, y: 400, radius: 210, t: 1, ignite: 6 };
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(111,242,255,0.08)";
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([4, 14]);
+  ctx.beginPath();
+  ctx.ellipse(view.x, view.y, view.radius * 1.55, view.radius * 0.9, -0.08, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  drawGate(ctx, GATE, state, view);
+
+  if (state.gateApproach && state.ship) {
+    const ship = state.ship;
+    ctx.save();
+    ctx.strokeStyle = "rgba(111,242,255,0.22)";
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([3, 10]);
+    ctx.lineDashOffset = -clock * 18;
+    ctx.beginPath();
+    ctx.moveTo(ship.x + 34, ship.y);
+    ctx.lineTo(view.x - view.radius - 12, view.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  drawVignette(ctx);
+  drawShipLayer(ctx, state);
+}
+
+function drawChartedRing(ctx, site, state) {
+  if (state.mode !== "map") return;
+  if (!(state.charted || []).includes(site.id)) return;
+  if (site.id === "gate") return;
+  const r = site.radius;
+  ctx.save();
+  ctx.strokeStyle = "rgba(111,242,255,0.28)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(site.x, site.y, r + 5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawRouteHistory(ctx, state) {
+  if (state.mode !== "map") return;
+  const history = (state.routeHistory || []).slice(-5);
+  if (history.length < 2) return;
+  ctx.save();
+  ctx.strokeStyle = "rgba(111,242,255,0.16)";
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([3, 9]);
+  ctx.lineDashOffset = -clock * 6;
+  for (let i = 0; i < history.length - 1; i += 1) {
+    const a = siteById(history[i]);
+    const b = siteById(history[i + 1]);
+    if (!a || !b) continue;
+    const mx = (a.x + b.x) / 2;
+    const my = (a.y + b.y) / 2;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const bow = Math.min(36, len * 0.12);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.quadraticCurveTo(mx - (dy / len) * bow, my + (dx / len) * bow, b.x, b.y);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
 export function drawSystem(ctx) {
   const state = current;
   if (!state) return;
@@ -892,6 +1006,12 @@ export function drawSystem(ctx) {
   ctx.clearRect(0, 0, CANVAS.w, CANVAS.h);
   if (state.mode === "scan" && state.focus) {
     drawScanScene(ctx, state);
+    ctx.restore();
+    return;
+  }
+  if (state.mode === "gate" || state.mode === "gateApproach"
+    || (state.mode === "win" && state.gateView)) {
+    drawGateScene(ctx, state);
     ctx.restore();
     return;
   }
@@ -907,10 +1027,12 @@ export function drawSystem(ctx) {
     ctx.restore();
     return;
   }
+  drawRouteHistory(ctx, state);
   drawRoutes(ctx, state);
   for (const site of SITES) {
     if (site.feature === "comet") drawCometTail(ctx, site);
     drawSite(ctx, site, state);
+    drawChartedRing(ctx, site, state);
   }
   drawGate(ctx, GATE, state);
   drawHaven(ctx, HAVEN);

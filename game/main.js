@@ -60,7 +60,10 @@ export class VelaReach {
       end: null,
       showUpgrades: false,
       gateMode: false,
-      gateReady: false,
+      gateOpen: false,
+      gateApproach: null,
+      gateView: null,
+      routeHistory: [],
       scanBeam: false,
       mapLabels: ["haven", "gate"],
       showRange: true,
@@ -143,7 +146,7 @@ export class VelaReach {
   gateState() {
     return this.newState({
       mode: "gate",
-      minutes: 24340,
+      minutes: 23400,
       fuel: 34,
       hull: 74,
       data: 820,
@@ -162,19 +165,31 @@ export class VelaReach {
         "haven", "veyra", "orun", "sable", "iora", "anvil",
         "lumen", "khepri", "talun", "morn", "cinder",
       ],
-      at: "anvil",
+      at: "gate",
       selected: "gate",
       upgrades: {
-        tank: true, optics: true, scoop: true, plating: true, resonator: true,
+        tank: true, optics: true, scoop: true, plating: true, resonator: false,
       },
       maxFuel: 125,
       maxHull: 130,
-      log: [],
-      ship: { x: 1000, y: 470, angle: -0.38, scale: 0.9, thrust: 1, rcs: 1 },
+      log: [
+        { site: "LUMEN", text: "· CHOIR +1 RELIC", tone: "relic" },
+        { site: "ANVIL", text: "· HEART +1 RELIC", tone: "relic" },
+        { site: "IORA", text: "· VOID +1 RELIC", tone: "relic" },
+        { site: "SABLE", text: "· SEAL +1 RELIC", tone: "relic" },
+        { site: "ORUN B", text: "· LATTICE +1 RELIC", tone: "relic" },
+        { site: "VEYRA II", text: "· BLOOM +1 RELIC", tone: "relic" },
+        { site: "TALUN", text: "· STORM +180 DATA", tone: "data" },
+        { site: "KHEPRI", text: "· DEPOT +6 FUEL", tone: "fuel" },
+      ],
+      ship: { x: 460, y: 430, angle: -0.35, scale: 0.62, thrust: 0.9, rcs: 0.8 },
+      routeHistory: ["veyra", "orun", "sable", "iora", "anvil"],
       mapLabels: ["gate"],
       showRange: false,
       showUpgrades: true,
       gateMode: true,
+      gateOpen: true,
+      gateView: { x: 640, y: 400, radius: 210, t: 1, ignite: 6 },
     });
   }
 
@@ -233,27 +248,41 @@ export class VelaReach {
     const state = this.state;
     if (state.jump) this.updateJump(dt);
     if (state.scan) this.updateScan(dt);
+    if (state.gateApproach) this.updateGateApproach();
     if (state.toast && now > state.toast.until) state.toast = null;
     if (state.discovery && state.mode !== "scan" && now > state.discoveryUntil) {
       state.discovery = null;
     }
-    if (
-      state.gateReady && !state.end && state.mode === "map" && !state.scan && !state.jump
-      && (!state.discovery || now > state.discoveryUntil)
-    ) {
-      this.enterGate();
-    }
   }
 
-  enterGate() {
+  startGateApproach() {
     const state = this.state;
-    state.gateReady = false;
-    state.mode = "gate";
-    state.gateMode = true;
+    state.mode = "gateApproach";
+    state.gateOpen = true;
+    state.gateApproach = { started: performance.now(), duration: 2500 };
+    state.gateView = { x: 640, y: 400, radius: 60, t: 0, ignite: 0 };
     state.selected = "gate";
     state.showUpgrades = false;
     state.discovery = null;
     state.toast = null;
+    state.scanBeam = false;
+    state.ship = { x: 460, y: 430, angle: -0.35, scale: 0.62, thrust: 0.9, rcs: 0.8 };
+  }
+
+  updateGateApproach() {
+    const state = this.state;
+    const approach = state.gateApproach;
+    if (!approach) return;
+    const elapsed = performance.now() - approach.started;
+    const t = Math.min(1, elapsed / approach.duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    state.gateView.t = t;
+    state.gateView.radius = 60 + 150 * eased;
+    state.gateView.ignite = Math.min(6, Math.ceil(t * 6));
+    if (t >= 1) {
+      state.gateApproach = null;
+      this.checkEnd();
+    }
   }
 
   updateJump() {
@@ -294,6 +323,7 @@ export class VelaReach {
     state.minutes += jump.hours;
     if (!state.charted.includes(id)) state.charted.push(id);
     if (!state.visited.includes(id)) state.visited.push(id);
+    state.routeHistory = [...(state.routeHistory || []), id].slice(-5);
     const dockAngle = -0.9;
     const orbit = (site.radius || 16) + 30;
     state.ship.x = site.x + Math.cos(dockAngle) * orbit;
@@ -301,13 +331,13 @@ export class VelaReach {
     state.ship.angle = dockAngle + Math.PI / 2;
     state.ship.scale = 0.62;
     state.ship.thrust = 0.35;
+    if (id === "gate" && state.relics >= RELICS_TO_WIN) {
+      state.log.push({ site: "VELA GATE", text: "· SIX SLOTS ALIGNED", tone: "relic" });
+      this.startGateApproach();
+      return;
+    }
     if (id === "gate") {
-      if (state.relics >= RELICS_TO_WIN) {
-        state.log.push({ site: "VELA GATE", text: "· SIX SLOTS ALIGNED", tone: "relic" });
-        this.toast("THE GATE IS OPEN", "relic");
-      } else {
-        this.toast(`GATE SEALED · ${state.relics}/6 RELICS`, "danger");
-      }
+      this.toast(`GATE SEALED · ${state.relics}/6 RELICS`, "danger");
     } else if (id === "haven") {
       this.toast("DOCKED AT HAVEN", "cyan");
     } else {
@@ -367,7 +397,7 @@ export class VelaReach {
     }
     state.discovery = cardModel(site, result, state);
     state.discoveryUntil = performance.now() + 5200;
-    if (state.relics >= RELICS_TO_WIN && state.at !== "gate") state.gateReady = true;
+    if (state.relics >= RELICS_TO_WIN) state.gateOpen = true;
     this.checkEnd();
   }
 
@@ -381,13 +411,20 @@ export class VelaReach {
     state.discovery = null;
     state.scanBeam = false;
     state.toast = null;
+    this.renderHud();
   }
 
   jumpTo(id) {
     const state = this.state;
-    if (!state || state.end || state.jump || state.scan || state.mode === "title" || state.mode === "gate") return;
+    if (!state || state.end || state.jump || state.scan || state.mode === "title"
+      || state.mode === "gate" || state.mode === "gateApproach") return;
     const site = siteById(id);
     if (!site || id === state.at) return;
+    if (id === "gate" && state.relics < RELICS_TO_WIN) {
+      const missing = RELICS_TO_WIN - state.relics;
+      this.toast(`GATE SEALED · ${missing} RELIC${missing === 1 ? "" : "S"} MISSING`, "danger");
+      return;
+    }
     const cost = jumpCost(site);
     if (state.fuel < cost.fuel) {
       this.toast("NOT ENOUGH FUEL", "danger");
@@ -422,7 +459,8 @@ export class VelaReach {
 
   scanCurrent() {
     const state = this.state;
-    if (!state || state.end || state.jump || state.scan || state.mode === "title" || state.mode === "gate") return;
+    if (!state || state.end || state.jump || state.scan || state.mode === "title"
+      || state.mode === "gate" || state.mode === "gateApproach") return;
     const site = siteById(state.at);
     if (!site || site.id === "haven" || site.id === "gate") return;
     if (state.scanned.includes(site.id)) {
@@ -439,24 +477,10 @@ export class VelaReach {
     this.checkEnd();
   }
 
-  finalJump() {
-    const state = this.state;
-    if (!state || state.mode !== "gate" || state.end) return;
-    const cost = jumpCost(GATE);
-    if (state.fuel < cost.fuel) {
-      this.toast("NOT ENOUGH FUEL FOR FINAL JUMP", "danger");
-      return;
-    }
-    state.showUpgrades = false;
-    state.gateMode = false;
-    state.mode = "map";
-    this.jumpTo("gate");
-  }
-
   buyUpgrade(id) {
     const state = this.state;
     const upgrade = upgradeById(id);
-    if (!state || !upgrade || state.end) return;
+    if (!state || !upgrade || state.end || state.mode === "gateApproach") return;
     if (state.upgrades[id]) return;
     if (state.data < upgrade.cost) {
       this.toast("NOT ENOUGH DATA", "danger");
@@ -503,7 +527,8 @@ export class VelaReach {
   }
 
   select(id) {
-    if (!this.state || this.state.end || this.state.mode === "title" || this.state.mode === "gate") return;
+    if (!this.state || this.state.end || this.state.mode === "title"
+      || this.state.mode === "gate" || this.state.mode === "gateApproach") return;
     this.state.selected = id;
     this.renderHud();
   }
@@ -548,7 +573,8 @@ export class VelaReach {
 
   bindInput() {
     this.canvas.addEventListener("pointerdown", (event) => {
-      if (!this.state || this.state.mode === "title") return;
+      if (!this.state || this.state.end || this.state.mode === "title"
+        || this.state.mode === "gate" || this.state.mode === "gateApproach") return;
       const point = this.pointerToCanvas(event);
       const site = this.pickSite(point);
       if (site) this.select(site.id);
@@ -557,22 +583,21 @@ export class VelaReach {
     window.addEventListener("keydown", (event) => {
       if (!this.state) return;
       const key = event.key.toLowerCase();
-      if (this.state.mode === "gate") {
-        if (key === "j" || key === "enter") this.finalJump();
+      if (key === "r") {
+        this.restart();
         return;
       }
+      if (this.state.end) return;
+      if (this.state.mode === "title" || this.state.mode === "gate" || this.state.mode === "gateApproach") return;
       if (key === "j") this.jumpTo(this.state.selected);
       else if (key === "s") this.scanCurrent();
       else if (key === "u") {
-        if (this.state.mode === "title" || this.state.end) return;
         this.state.showUpgrades = !this.state.showUpgrades;
         this.renderHud();
       } else if (key === "escape") {
         this.state.showUpgrades = false;
         this.state.discovery = null;
         this.renderHud();
-      } else if (key === "r") {
-        this.restart();
       } else if (/^[1-9]$/.test(key)) {
         const site = SITES[Number(key) - 1];
         if (site) this.select(site.id);
@@ -587,7 +612,6 @@ export class VelaReach {
       else if (target.id === "startBtn") this.start();
       else if (target.id === "restartBtn") this.restart();
       else if (target.dataset.buy) this.buyUpgrade(target.dataset.buy);
-      else if (target.id === "finalJump") this.finalJump();
     });
   }
 }

@@ -1,5 +1,5 @@
 import { findsAt } from "./discoveries.js";
-import { HAZARDS } from "./sites.js";
+import { HAZARDS, siteById } from "./sites.js";
 import { DAY_LIMIT, DAY_MINUTES, RELICS_TO_WIN } from "./config.js";
 
 export function resolveScan(site) {
@@ -27,10 +27,12 @@ export function checkEnd(state) {
   if (state.at === "gate" && state.relics >= RELICS_TO_WIN) {
     return { kind: "win", reason: "SIX RELICS ALIGNED" };
   }
-  if (state.hull <= 0) return { kind: "lose", reason: "HULL LOST" };
-  if (state.fuel <= 0) return { kind: "lose", reason: "FUEL EMPTY" };
+  const site = state.at ? siteById(state.at) : null;
+  const where = site ? site.name : "DEEP SPACE";
+  if (state.hull <= 0) return { kind: "lose", reason: `HULL BREACH AT ${where}` };
+  if (state.fuel <= 0) return { kind: "lose", reason: `OUT OF FUEL AT ${where}` };
   if (state.minutes >= (DAY_LIMIT - 1) * DAY_MINUTES) {
-    return { kind: "lose", reason: "DAY 18 00:00" };
+    return { kind: "lose", reason: "DAY 18: THE GATE STAYS DARK" };
   }
   return null;
 }

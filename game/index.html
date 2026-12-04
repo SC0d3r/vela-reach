@@ -61,7 +61,7 @@
     <div class="stat"><span class="stat-label">JUMP</span><span class="stat-value" id="siteJump">14F · 9H</span></div>
     <div class="stat"><span class="stat-label">SCAN</span><span class="stat-value" id="siteScan">10 HOURS</span></div>
     <div class="stat"><span class="stat-label">HAZARD</span><span class="stat-value" id="siteHazard">DUST</span></div>
-    <div class="stat signal"><span class="stat-label">RELIC SIGNAL</span><span class="stat-value signal-value" id="siteSignal">92%</span></div>
+    <div class="stat signal"><span class="stat-label" id="siteSignalLabel">RELIC SIGNAL</span><span class="stat-value signal-value" id="siteSignal">92%</span></div>
   </div>
   <div class="site-actions">
     <button id="jumpBtn" class="jump-btn">JUMP</button>
@@ -72,8 +72,12 @@
 
 <div id="upgradePanel" class="hud-panel upgrade-panel hidden">
   <div class="panel-head" id="upgradeHead">UPGRADES</div>
+  <div class="upgrade-meter hidden" id="upgradeMeter">
+    <div class="meter-label"><span id="upgradeMeterLabel">0/5 SYSTEMS INSTALLED</span><span id="upgradeSpent">0 SPENT</span></div>
+    <div class="meter-track"><i id="upgradeMeterBar"></i></div>
+  </div>
   <div id="upgradeList" class="upgrade-list"></div>
-  <div class="upgrade-foot">DATA <span id="upgradeData">1,240</span></div>
+  <div class="upgrade-foot" id="upgradeFoot">DATA <span id="upgradeData">1,240</span><span id="upgradeSpentFoot"></span></div>
 </div>
 
 <div id="discoveryCard" class="discovery-card hidden">
@@ -89,14 +93,14 @@
     <div class="gate-relics" id="gateRelics">6/6 RELICS</div>
     <div class="gate-finds" id="gateFinds">16/24 FINDS</div>
   </div>
-  <div class="final-jump" id="finalJump">FINAL JUMP</div>
 </div>
 
 <div id="endOverlay" class="end-overlay hidden">
   <div class="end-panel">
-    <div class="end-title" id="endTitle">GATE OPEN</div>
+    <div class="end-title" id="endTitle">WIN, THE GATE OPENS</div>
     <div class="end-reason" id="endReason">SIX RELICS ALIGNED</div>
-    <div class="end-stats" id="endStats">6/6 RELICS · 16/24 FINDS</div>
+    <div class="end-summary" id="endSummary"></div>
+    <div class="end-restart">PRESS R TO RESTART</div>
     <button id="restartBtn" class="restart-btn">RESTART</button>
   </div>
 </div>

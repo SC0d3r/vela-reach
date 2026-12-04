@@ -1,6 +1,6 @@
 import { COLORS, DAY_LIMIT, DAY_MINUTES, RELICS_TO_WIN } from "./config.js";
 import { SITES, GATE, HAVEN, HAZARDS, jumpCost } from "./sites.js";
-import { UPGRADES } from "./upgrades.js";
+import { UPGRADES, upgradeTotal } from "./upgrades.js";
 import { scanHours } from "./scan.js";
 
 let current = null;
@@ -100,11 +100,18 @@ function renderSiteCard(state) {
   const atSite = state.at === site.id;
   const scanTime = site.id === "haven" || site.id === "gate" ? 0 : scanHours(state, site);
   const signal = signalFor(state, site);
+  const sealedGate = site.id === "gate" && state.relics < RELICS_TO_WIN;
 
   setText("siteJump", site.id === "haven" ? "—" : `${cost.fuel}F · ${cost.hours}H`);
   setText("siteScan", site.id === "haven" || site.id === "gate" ? "—" : `${scanTime} HOURS`);
   setText("siteHazard", HAZARDS[site.hazard] ? HAZARDS[site.hazard].label : "NONE");
-  setText("siteSignal", signal === null ? "—" : `${signal}%`);
+  setText("siteSignalLabel", site.id === "gate" ? "RELICS" : "RELIC SIGNAL");
+  setText(
+    "siteSignal",
+    site.id === "gate"
+      ? `${state.relics}/${RELICS_TO_WIN}`
+      : signal === null ? "—" : `${signal}%`,
+  );
 
   const signalNode = el("siteSignal");
   if (signalNode) {
@@ -113,9 +120,9 @@ function renderSiteCard(state) {
 
   const jump = el("jumpBtn");
   if (jump) {
-    jump.disabled = Boolean(state.end) || atSite || state.fuel < cost.fuel;
+    jump.disabled = Boolean(state.end) || atSite || (!sealedGate && state.fuel < cost.fuel);
     jump.classList.toggle("disabled", jump.disabled);
-    jump.textContent = atSite ? "ARRIVED" : "JUMP";
+    jump.textContent = atSite ? "ARRIVED" : sealedGate ? "SEALED" : "JUMP";
   }
 
   const scan = el("scanBtn");
@@ -136,24 +143,49 @@ function renderUpgrades(state) {
   panel.classList.toggle("hidden", !state.showUpgrades);
   panel.classList.toggle("gate-mode", Boolean(state.gateMode));
   if (!state.showUpgrades) return;
+
+  const spent = upgradeTotal(state);
+  setText("upgradeHead", state.gateMode ? "REFIT PROGRESSION" : "UPGRADES");
   setText("upgradeData", Math.round(state.data).toLocaleString("en-US"));
+  setText("upgradeSpentFoot", state.gateMode ? ` · ${spent.toLocaleString("en-US")} SPENT` : "");
+
+  const meter = el("upgradeMeter");
+  if (meter) {
+    meter.classList.toggle("hidden", !state.gateMode);
+    if (state.gateMode) {
+      const owned = UPGRADES.filter((upgrade) => state.upgrades[upgrade.id]).length;
+      setText("upgradeMeterLabel", `${owned}/${UPGRADES.length} INSTALLED`);
+      setText("upgradeSpent", `${spent.toLocaleString("en-US")} SPENT`);
+      const bar = el("upgradeMeterBar");
+      if (bar) bar.style.width = `${(owned / UPGRADES.length) * 100}%`;
+    }
+  }
+
   list.replaceChildren();
 
   if (state.gateMode) {
-    const rows = [
-      ["AUX TANK", "tank"],
-      ["LONG OPTICS", "optics"],
-      ["FUEL SCOOP", "scoop"],
-    ];
-    for (const [label, id] of rows) {
+    UPGRADES.forEach((upgrade, index) => {
+      const owned = Boolean(state.upgrades[upgrade.id]);
       const row = document.createElement("div");
-      row.className = `upgrade-row gate-row ${state.upgrades[id] ? "owned" : ""}`;
+      row.className = `upgrade-row gate-row ${owned ? "owned" : "available"}`;
+      const number = document.createElement("div");
+      number.className = "gate-index";
+      number.textContent = String(index + 1).padStart(2, "0");
+      const main = document.createElement("div");
+      main.className = "upgrade-main";
       const name = document.createElement("div");
       name.className = "upgrade-name";
-      name.textContent = label;
-      row.append(name);
+      name.textContent = upgrade.name;
+      const line = document.createElement("div");
+      line.className = "upgrade-line";
+      line.textContent = owned ? upgrade.line : `${upgrade.line} · ${upgrade.cost} DATA`;
+      main.append(name, line);
+      const status = document.createElement("div");
+      status.className = "gate-status";
+      status.textContent = owned ? "OWNED" : "AVAILABLE";
+      row.append(number, main, status);
       list.append(row);
-    }
+    });
     return;
   }
 
@@ -200,11 +232,34 @@ function renderEnd(state) {
   const end = state.end;
   overlay.classList.toggle("hidden", !end);
   if (!end) return;
-  overlay.classList.toggle("win", end.kind === "win");
-  overlay.classList.toggle("lose", end.kind === "lose");
-  setText("endTitle", end.kind === "win" ? "WIN: THE GATE OPENS" : "SURVEY LOST");
-  setText("endReason", end.reason || "");
-  setText("endStats", `${state.relics}/6 RELICS · ${state.discoveries || 0}/24 FINDS`);
+  const win = end.kind === "win";
+  overlay.classList.toggle("win", win);
+  overlay.classList.toggle("lose", !win);
+  setText("endTitle", win ? "WIN, THE GATE OPENS" : "LOSE");
+  setText("endReason", win ? "SIX RELICS ALIGNED" : end.reason || "");
+
+  const summary = el("endSummary");
+  if (!summary) return;
+  const days = Math.max(1, Math.floor(state.minutes / DAY_MINUTES));
+  const rows = [
+    ["DAYS USED", `${days} DAYS`],
+    ["FUEL LEFT", `${Math.max(0, Math.round(state.fuel))}/${state.maxFuel}`],
+    ["HULL LEFT", `${Math.max(0, Math.round(state.hull))}/${state.maxHull}`],
+    ["DATA · RELICS", `${Math.round(state.data).toLocaleString("en-US")} · ${state.relics}/6`],
+  ];
+  summary.replaceChildren();
+  for (const [label, value] of rows) {
+    const row = document.createElement("div");
+    row.className = "end-summary-row";
+    const left = document.createElement("span");
+    left.className = "end-summary-label";
+    left.textContent = label;
+    const right = document.createElement("span");
+    right.className = "end-summary-value";
+    right.textContent = value;
+    row.append(left, right);
+    summary.append(row);
+  }
 }
 
 function renderTitle(state) {
@@ -215,7 +270,7 @@ function renderTitle(state) {
 function renderGate(state) {
   const overlay = el("gateOverlay");
   if (!overlay) return;
-  const gate = state.mode === "gate";
+  const gate = state.mode === "gate" || state.mode === "gateApproach";
   overlay.classList.toggle("hidden", !gate);
   if (!gate) return;
   setText("gateRelics", `${state.relics}/6 RELICS`);
