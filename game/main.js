@@ -13,6 +13,7 @@ import { drawShip } from "./ship.js";
 import { drawSystem, setScene, pickLabelAt } from "./render.js";
 import { renderHud, setHudState } from "./hud.js";
 
+// VELA REACH: the map is a promise; the clock is the price.
 export class VelaReach {
   constructor(canvas) {
     this.canvas = canvas;
