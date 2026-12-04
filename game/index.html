@@ -1,0 +1,103 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="icon" href="data:,"></head><body>
+<canvas id=game aria-label="Vela Reach: 12 worlds, 24 finds, 6 relics, 5 upgrades, 1 gate"></canvas>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="main.js"></script>
+
+<div class="hud-panel title-plate" id="titlePlate">
+  <div class="plate-rule"></div>
+  <div class="wordmark">VELA REACH</div>
+  <div class="subtitle">SURVEY SHIP HALCYON</div>
+  <div class="counts">
+    <div>12 WORLDS · 24 FINDS</div>
+    <div>6 RELICS · 1 GATE</div>
+  </div>
+  <div class="stake win">WIN: 6 relics at the Gate before Day 18.</div>
+  <div class="stake lose">LOSE: fuel, hull, or the clock.</div>
+</div>
+
+<div class="title-screen hud-panel" id="titleScreen">
+  <div class="title-wordmark">VELA REACH</div>
+  <div class="title-premise">Survey 12 worlds. Carry 6 relics to the Gate.</div>
+  <div class="title-stake">WIN: 6 RELICS BEFORE DAY 18.</div>
+  <button id="startBtn" class="start-btn">START</button>
+</div>
+
+<div class="hud-panel vitals" id="vitals">
+  <div class="vital">
+    <div class="vital-line"><span class="vital-label">FUEL</span><span class="vital-value" id="fuelValue">68/100</span></div>
+    <div class="bar fuel"><i id="fuelBar"></i></div>
+  </div>
+  <div class="vital">
+    <div class="vital-line"><span class="vital-label">HULL</span><span class="vital-value" id="hullValue">82/100</span></div>
+    <div class="bar hull"><i id="hullBar"></i></div>
+  </div>
+  <div class="vital">
+    <div class="vital-line"><span class="vital-label">DATA</span><span class="vital-value" id="dataValue">1,240</span></div>
+  </div>
+  <div class="vital">
+    <div class="vital-line"><span class="vital-label">RELICS</span><span class="vital-value" id="relicValue">3/6</span></div>
+    <div class="pips" id="relicPips"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="vital">
+    <div class="vital-line"><span class="vital-label">DAY</span><span class="vital-value" id="dayValue">9 18:40</span></div>
+    <div class="bar day"><i id="dayBar"></i></div>
+  </div>
+</div>
+
+<div class="hud-panel log-panel" id="logPanel">
+  <div class="log-head"><span>SURVEY LOG</span></div>
+  <div class="log-list" id="logList"></div>
+</div>
+
+<div class="hud-panel site-card" id="siteCard">
+  <div class="site-head">
+    <div class="site-title-block">
+      <div class="site-name" id="siteName">ORUN B</div>
+      <div class="site-kind" id="siteKind">RUST DESERT</div>
+    </div>
+    <button id="scanBtn" class="scan-btn hidden">SCAN</button>
+  </div>
+  <div class="site-stats">
+    <div class="stat"><span class="stat-label">JUMP</span><span class="stat-value" id="siteJump">14F · 9H</span></div>
+    <div class="stat"><span class="stat-label">SCAN</span><span class="stat-value" id="siteScan">10 HOURS</span></div>
+    <div class="stat"><span class="stat-label">HAZARD</span><span class="stat-value" id="siteHazard">DUST</span></div>
+    <div class="stat signal"><span class="stat-label">RELIC SIGNAL</span><span class="stat-value signal-value" id="siteSignal">92%</span></div>
+  </div>
+  <div class="site-actions">
+    <button id="jumpBtn" class="jump-btn">JUMP</button>
+  </div>
+</div>
+
+<div class="controls-hint" id="controlsHint">J JUMP · S SCAN · U SHOP</div>
+
+<div id="upgradePanel" class="hud-panel upgrade-panel hidden">
+  <div class="panel-head" id="upgradeHead">UPGRADES</div>
+  <div id="upgradeList" class="upgrade-list"></div>
+  <div class="upgrade-foot">DATA <span id="upgradeData">1,240</span></div>
+</div>
+
+<div id="discoveryCard" class="discovery-card hidden">
+  <div class="disc-eyebrow" id="discEyebrow">RELIC FOUND</div>
+  <div class="disc-name" id="discName">VEYRA BLOOM</div>
+  <div class="disc-line" id="discLine">A reef that sings</div>
+  <div class="disc-reward" id="discReward">+1 RELIC +140 DATA</div>
+</div>
+
+<div id="gateOverlay" class="gate-overlay hidden">
+  <div class="gate-title" id="gateTitle">GATE OPEN</div>
+  <div class="gate-relics" id="gateRelics">6/6 RELICS</div>
+  <div class="gate-finds" id="gateFinds">16/24 FINDS</div>
+  <div class="final-jump" id="finalJump">FINAL JUMP</div>
+</div>
+
+<div id="endOverlay" class="end-overlay hidden">
+  <div class="end-panel">
+    <div class="end-title" id="endTitle">GATE OPEN</div>
+    <div class="end-reason" id="endReason">SIX RELICS ALIGNED</div>
+    <div class="end-stats" id="endStats">6/6 RELICS · 16/24 FINDS</div>
+    <button id="restartBtn" class="restart-btn">RESTART</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+</body></html>
