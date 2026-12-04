@@ -60,6 +60,7 @@ export class VelaReach {
       end: null,
       showUpgrades: false,
       gateMode: false,
+      gateReady: false,
       scanBeam: false,
       mapLabels: ["haven", "gate"],
       showRange: true,
@@ -142,7 +143,7 @@ export class VelaReach {
   gateState() {
     return this.newState({
       mode: "gate",
-      minutes: 24840,
+      minutes: 24340,
       fuel: 34,
       hull: 74,
       data: 820,
@@ -236,6 +237,23 @@ export class VelaReach {
     if (state.discovery && state.mode !== "scan" && now > state.discoveryUntil) {
       state.discovery = null;
     }
+    if (
+      state.gateReady && !state.end && state.mode === "map" && !state.scan && !state.jump
+      && (!state.discovery || now > state.discoveryUntil)
+    ) {
+      this.enterGate();
+    }
+  }
+
+  enterGate() {
+    const state = this.state;
+    state.gateReady = false;
+    state.mode = "gate";
+    state.gateMode = true;
+    state.selected = "gate";
+    state.showUpgrades = false;
+    state.discovery = null;
+    state.toast = null;
   }
 
   updateJump() {
@@ -349,6 +367,7 @@ export class VelaReach {
     }
     state.discovery = cardModel(site, result, state);
     state.discoveryUntil = performance.now() + 5200;
+    if (state.relics >= RELICS_TO_WIN && state.at !== "gate") state.gateReady = true;
     this.checkEnd();
   }
 
@@ -366,7 +385,7 @@ export class VelaReach {
 
   jumpTo(id) {
     const state = this.state;
-    if (!state || state.end || state.jump || state.scan || state.mode === "title") return;
+    if (!state || state.end || state.jump || state.scan || state.mode === "title" || state.mode === "gate") return;
     const site = siteById(id);
     if (!site || id === state.at) return;
     const cost = jumpCost(site);
@@ -403,7 +422,7 @@ export class VelaReach {
 
   scanCurrent() {
     const state = this.state;
-    if (!state || state.end || state.jump || state.scan || state.mode === "title") return;
+    if (!state || state.end || state.jump || state.scan || state.mode === "title" || state.mode === "gate") return;
     const site = siteById(state.at);
     if (!site || site.id === "haven" || site.id === "gate") return;
     if (state.scanned.includes(site.id)) {
@@ -418,6 +437,20 @@ export class VelaReach {
     state.discovery = null;
     this.toast(`SCAN · ${hours} HOURS`, "cyan");
     this.checkEnd();
+  }
+
+  finalJump() {
+    const state = this.state;
+    if (!state || state.mode !== "gate" || state.end) return;
+    const cost = jumpCost(GATE);
+    if (state.fuel < cost.fuel) {
+      this.toast("NOT ENOUGH FUEL FOR FINAL JUMP", "danger");
+      return;
+    }
+    state.showUpgrades = false;
+    state.gateMode = false;
+    state.mode = "map";
+    this.jumpTo("gate");
   }
 
   buyUpgrade(id) {
@@ -470,7 +503,7 @@ export class VelaReach {
   }
 
   select(id) {
-    if (!this.state || this.state.end || this.state.mode === "title") return;
+    if (!this.state || this.state.end || this.state.mode === "title" || this.state.mode === "gate") return;
     this.state.selected = id;
     this.renderHud();
   }
@@ -524,6 +557,10 @@ export class VelaReach {
     window.addEventListener("keydown", (event) => {
       if (!this.state) return;
       const key = event.key.toLowerCase();
+      if (this.state.mode === "gate") {
+        if (key === "j" || key === "enter") this.finalJump();
+        return;
+      }
       if (key === "j") this.jumpTo(this.state.selected);
       else if (key === "s") this.scanCurrent();
       else if (key === "u") {
@@ -550,11 +587,7 @@ export class VelaReach {
       else if (target.id === "startBtn") this.start();
       else if (target.id === "restartBtn") this.restart();
       else if (target.dataset.buy) this.buyUpgrade(target.dataset.buy);
-      else if (target.id === "finalJump") {
-        this.state.showUpgrades = false;
-        this.state.mode = "map";
-        this.jumpTo("gate");
-      }
+      else if (target.id === "finalJump") this.finalJump();
     });
   }
 }

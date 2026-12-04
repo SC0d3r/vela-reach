@@ -720,48 +720,56 @@ button {
   white-space: nowrap;
 }
 
-.gate-relics {
+.gate-stats {
   position: absolute;
-  right: 64px;
-  top: 292px;
-  font-family: var(--cond);
-  font-size: 56px;
-  line-height: 1;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: #ffb347;
-  text-shadow: 0 0 28px rgba(255, 179, 71, 0.35);
+  left: 50%;
+  top: 176px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: baseline;
+  gap: 0;
   white-space: nowrap;
 }
 
+.gate-relics,
 .gate-finds {
-  position: absolute;
-  right: 64px;
-  top: 364px;
   font-family: var(--cond);
-  font-size: 56px;
+  font-size: 40px;
   line-height: 1;
   font-weight: 700;
   letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.gate-relics {
+  color: #ffb347;
+  text-shadow: 0 0 28px rgba(255, 179, 71, 0.35);
+}
+
+.gate-finds {
   color: #6ff2ff;
   text-shadow: 0 0 28px rgba(111, 242, 255, 0.30);
-  white-space: nowrap;
+}
+
+.gate-relics::after {
+  content: "·";
+  margin: 0 24px;
+  color: rgba(242, 238, 228, 0.38);
 }
 
 .final-jump {
   position: absolute;
-  left: 50%;
-  top: 742px;
-  transform: translate(-50%, -50%);
-  padding: 10px 30px;
+  right: 40px;
+  bottom: 34px;
+  padding: 12px 28px;
   border: 2px solid rgba(255, 179, 71, 0.65);
   border-radius: 6px;
   background: rgba(8, 12, 22, 0.85);
   font-family: var(--cond);
-  font-size: 56px;
+  font-size: 48px;
   line-height: 1;
   font-weight: 700;
-  letter-spacing: 5px;
+  letter-spacing: 4px;
   color: #ffb347;
   text-shadow: 0 0 28px rgba(255, 179, 71, 0.35);
   white-space: nowrap;
@@ -775,28 +783,41 @@ button {
 
 .gate-mode {
   left: 24px;
-  top: 178px;
-  width: 372px;
+  top: auto;
+  bottom: 24px;
+  width: 400px;
   padding: 18px;
+  background: rgba(8, 12, 22, 0.92);
+  border-color: rgba(255, 179, 71, 0.42);
 }
 
 .gate-mode .panel-head {
-  font-size: 56px;
+  font-size: 38px;
   letter-spacing: 3px;
 }
 
 .gate-mode .upgrade-list {
-  gap: 12px;
-  margin-top: 18px;
+  gap: 10px;
+  margin-top: 16px;
 }
 
 .gate-mode .upgrade-row {
-  min-height: 76px;
-  padding: 10px 12px;
+  min-height: 62px;
+  padding: 10px 14px;
+}
+
+.gate-mode .upgrade-row::after {
+  content: "✓";
+  font-family: var(--cond);
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 700;
+  color: #6bff9e;
+  text-shadow: 0 0 18px rgba(107, 255, 158, 0.30);
 }
 
 .gate-mode .upgrade-name {
-  font-size: 56px;
+  font-size: 38px;
   line-height: 1;
   letter-spacing: 0.5px;
 }
