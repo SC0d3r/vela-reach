@@ -90,8 +90,3 @@ export function shortName(name) {
   if (name === "RING CHOIR") return "CHOIR";
   return parts[0];
 }
-
-export function formatReward(result) {
-  if (result.relic) return `+1 RELIC +${result.data} DATA`;
-  return `+${result.data} DATA`;
-}

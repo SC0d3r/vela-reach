@@ -318,7 +318,7 @@ export class VelaReach {
     const jump = state.jump;
     state.jump = null;
     state.at = id;
-    state.minutes += jump.hours;
+    state.minutes += jump.hours * 60;
     if (!state.charted.includes(id)) state.charted.push(id);
     if (!state.visited.includes(id)) state.visited.push(id);
     state.routeHistory = [...(state.routeHistory || []), id].slice(-5);
@@ -363,6 +363,7 @@ export class VelaReach {
     state.data += result.data;
     state.fuel = Math.min(state.maxFuel, state.fuel + result.fuel);
     state.hull = Math.min(state.maxHull, state.hull + result.hull);
+    state.minutes += (result.bonusHours || 0) * 60;
     if (result.relic) state.relics += 1;
     state.discoveries += result.finds.length;
     if (!state.scanned.includes(siteId)) state.scanned.push(siteId);
@@ -388,7 +389,7 @@ export class VelaReach {
         state.log.push({ site: shortSite(site), text: `· ${hazard.label} -${hazard.amount} FUEL`, tone: "danger" });
         this.toast(`${hazard.label} HIT · -${hazard.amount} FUEL`, "danger");
       } else if (hazard.type === "quake") {
-        state.minutes += hazard.amount;
+        state.minutes += hazard.amount * 60;
         state.log.push({ site: shortSite(site), text: `· ${hazard.label} +${hazard.amount} HOURS`, tone: "danger" });
         this.toast(`${hazard.label} HIT · +${hazard.amount} HOURS`, "danger");
       }
@@ -466,7 +467,7 @@ export class VelaReach {
       return;
     }
     const hours = scanHours(state, site);
-    state.minutes += hours;
+    state.minutes += hours * 60;
     state.scan = { site: site.id, t: 0, started: performance.now(), duration: 1.4 };
     state.beam = { site: site.id, t: 0 };
     state.scanBeam = true;

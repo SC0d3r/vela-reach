@@ -126,7 +126,3 @@ export function siteById(id) {
 export function mapNodes() {
   return [...SITES, GATE, HAVEN];
 }
-
-export function distanceBetween(a, b) {
-  return Math.hypot(a.x - b.x, a.y - b.y);
-}

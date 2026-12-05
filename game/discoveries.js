@@ -121,8 +121,6 @@ export const DISCOVERIES = [
   },
 ];
 
-export const RELICS = DISCOVERIES.filter((find) => find.relic);
-
 export function findsAt(siteId) {
   return DISCOVERIES.filter((find) => find.site === siteId);
 }

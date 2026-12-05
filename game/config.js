@@ -15,5 +15,3 @@ export const DAY_MINUTES = 1440;
 export const RELICS_TO_WIN = 6;
 
 export const FONT_COND = '"DejaVu Sans Condensed", "Liberation Sans Narrow", Arial, sans-serif';
-
-export const SHOT_STATES = ["cover", "scan", "gate"];
