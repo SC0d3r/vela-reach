@@ -1,4 +1,5 @@
-import { SITES, GATE, HAVEN, siteById, jumpCost } from "./sites.js";
+import { SITES, GATE, HAVEN, HAZARDS, siteById, jumpCost } from "./sites.js";
+import { findsAt } from "./discoveries.js";
 import { drawShip, setShipPose } from "./ship.js";
 import { CANVAS, FONT_COND } from "./config.js";
 
@@ -259,6 +260,11 @@ function drawOrbits(ctx) {
   ctx.ellipse(-56, 470, 900, 656, -0.04, 0, Math.PI * 2);
   ctx.stroke();
   ctx.restore();
+}
+
+function rgba(hex, alpha) {
+  const value = parseInt(hex.slice(1), 16);
+  return `rgba(${(value >> 16) & 255},${(value >> 8) & 255},${value & 255},${alpha})`;
 }
 
 function shade(hex, amount) {
@@ -529,10 +535,9 @@ function drawGate(ctx, gate, state, view = null) {
   }
 
   const torus = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
-  torus.addColorStop(0, "#ffd27a");
-  torus.addColorStop(0.45, "#ffb347");
-  torus.addColorStop(0.72, "#6ff2ff");
-  torus.addColorStop(1, "#2a7f95");
+  torus.addColorStop(0, "#ffe9c4");
+  torus.addColorStop(0.48, "#ffb347");
+  torus.addColorStop(1, "#b85f12");
   ctx.strokeStyle = torus;
   ctx.lineWidth = 7 * Math.max(1, r / 120);
   ctx.shadowColor = "rgba(255,179,71,0.45)";
@@ -558,9 +563,9 @@ function drawGate(ctx, gate, state, view = null) {
     ctx.fill();
     if (on) {
       const slot = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
-      slot.addColorStop(0, "#ffd27a");
-      slot.addColorStop(0.5, "#ffb347");
-      slot.addColorStop(1, "#6ff2ff");
+      slot.addColorStop(0, "#fff0cd");
+      slot.addColorStop(0.5, "#ffc05a");
+      slot.addColorStop(1, "#d9771c");
       ctx.fillStyle = slot;
       ctx.shadowColor = "#ffb347";
       ctx.shadowBlur = 14 * k;
@@ -571,7 +576,7 @@ function drawGate(ctx, gate, state, view = null) {
     ctx.roundRect(-w / 2, -h / 2, w, h, 2 * k);
     ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = on ? "rgba(158,247,255,0.95)" : "rgba(120,200,255,0.35)";
+    ctx.strokeStyle = on ? "rgba(255,233,196,0.95)" : "rgba(120,200,255,0.35)";
     ctx.lineWidth = 1.2 * k;
     ctx.stroke();
     ctx.restore();
@@ -586,6 +591,32 @@ function drawGate(ctx, gate, state, view = null) {
   ctx.arc(x, y, r - 5 * k, 0, Math.PI * 2);
   ctx.fill();
 
+  const dx = x + r * 0.34;
+  const dy = y - r * 0.26;
+  const destGlow = ctx.createRadialGradient(dx, dy, 2, dx, dy, r * 0.5);
+  destGlow.addColorStop(0, "rgba(255,233,196,0.32)");
+  destGlow.addColorStop(0.38, "rgba(111,242,255,0.12)");
+  destGlow.addColorStop(1, "rgba(111,242,255,0)");
+  ctx.fillStyle = destGlow;
+  ctx.beginPath();
+  ctx.arc(dx, dy, r * 0.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  const pr = Math.max(8, r * 0.12);
+  const destBody = ctx.createRadialGradient(dx - pr * 0.4, dy - pr * 0.45, pr * 0.1, dx, dy, pr);
+  destBody.addColorStop(0, "#f7f0d8");
+  destBody.addColorStop(0.55, "#8fb6c9");
+  destBody.addColorStop(1, "#0a2638");
+  ctx.fillStyle = destBody;
+  ctx.beginPath();
+  ctx.arc(dx, dy, pr, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(158,247,255,0.55)";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(dx, dy, pr, Math.PI * 0.72, Math.PI * 1.5);
+  ctx.stroke();
+
   ctx.save();
   ctx.strokeStyle = "rgba(255,255,255,0.30)";
   ctx.lineWidth = Math.max(1, k);
@@ -596,6 +627,51 @@ function drawGate(ctx, gate, state, view = null) {
     ctx.lineTo(x + Math.cos(a) * (r - 8 * k), y + Math.sin(a) * (r - 8 * k));
     ctx.stroke();
   }
+  ctx.restore();
+}
+
+function drawGateForeground(ctx, view) {
+  const { x, y, radius: r } = view;
+  const k = Math.max(1, r / 90);
+  const lit = Math.min(6, view.ignite ?? 0);
+  ctx.save();
+  ctx.strokeStyle = "#ffb347";
+  ctx.lineWidth = 7 * Math.max(1, r / 120);
+  ctx.shadowColor = "rgba(255,179,71,0.55)";
+  ctx.shadowBlur = 18;
+  ctx.beginPath();
+  ctx.arc(x, y, r, Math.PI * 0.69, Math.PI * 1.06);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  const angle = (Math.PI * 5) / 6;
+  const on = lit > 4;
+  const w = 13 * k;
+  const h = 18 * k;
+  ctx.translate(x + Math.cos(angle) * r, y + Math.sin(angle) * r);
+  ctx.rotate(angle);
+  ctx.fillStyle = "rgba(3,6,12,0.95)";
+  ctx.beginPath();
+  ctx.roundRect(-w / 2 - 4 * k, -h / 2 - 4 * k, w + 8 * k, h + 8 * k, 4 * k);
+  ctx.fill();
+  if (on) {
+    const slot = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+    slot.addColorStop(0, "#fff0cd");
+    slot.addColorStop(0.5, "#ffc05a");
+    slot.addColorStop(1, "#d9771c");
+    ctx.fillStyle = slot;
+    ctx.shadowColor = "#ffb347";
+    ctx.shadowBlur = 14 * k;
+  } else {
+    ctx.fillStyle = "rgba(8,14,24,0.9)";
+  }
+  ctx.beginPath();
+  ctx.roundRect(-w / 2, -h / 2, w, h, 2 * k);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = on ? "rgba(255,233,196,0.95)" : "rgba(120,200,255,0.35)";
+  ctx.lineWidth = 1.2 * k;
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -731,62 +807,84 @@ function drawRange(ctx, state) {
 }
 
 
-function drawPlate(ctx, text, cx, cy, opts = {}) {
-  const size = opts.size || 35;
-  const pad = opts.pad ?? 12;
-  const color = opts.color || "#f2eee4";
+function drawSitePlate(ctx, site) {
+  if (site.id !== "veyra" && site.id !== "orun" && site.id !== "sable") return null;
+  const cost = jumpCost(site);
+  const finds = findsAt(site.id);
+  const reward = finds.reduce((sum, find) => sum + find.data, 0);
+  const gain = `${cost.fuel}F·${cost.hours}H → +${reward}D${site.relic ? ` · ${site.signal}%R` : ""}`;
+  const hazard = HAZARDS[site.hazard];
+  const risk = !hazard || hazard.type === "none"
+    ? "CLEAR APPROACH"
+    : `${hazard.label.replace("METEOR ", "").replace("ION ", "")} ${hazard.type === "quake" ? "+" : "−"}${hazard.amount}${hazard.type === "debris" ? "H" : hazard.type === "quake" ? "HRS" : "F"}`;
+  const size = 25;
+  const small = 18;
+  const pad = 8;
   ctx.save();
   ctx.font = `700 ${size}px ${FONT_COND}`;
-  const width = ctx.measureText(text).width;
-  const x = cx - width / 2;
-  const y = cy - size / 2;
+  const nameW = ctx.measureText(site.name).width;
+  ctx.font = `700 ${small}px ${FONT_COND}`;
+  const gainW = ctx.measureText(gain).width;
+  const riskW = ctx.measureText(risk).width;
+  const width = Math.max(nameW, gainW, riskW) + pad * 2;
+  const height = pad * 2 + size + 4 + small * 2 + 4;
+  let x;
+  let y;
+  if (site.id === "orun") {
+    x = site.x - width / 2 - 10;
+    y = site.y - site.radius - 16 - height;
+  } else if (site.id === "veyra") {
+    x = site.x + site.radius + 16;
+    y = 320;
+  } else {
+    x = 600;
+    y = 500;
+  }
+
+  const anchor = site.id === "orun"
+    ? { x: site.x, y: y + height }
+    : site.id === "veyra"
+      ? { x, y: y + height / 2 }
+      : { x: x + width - 12, y };
+  const target = site.id === "orun"
+    ? { x: site.x, y: site.y - site.radius - 5 }
+    : site.id === "veyra"
+      ? { x: site.x - site.radius - 5, y: site.y }
+      : { x: site.x + site.radius - 2, y: site.y - 8 };
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,179,71,0.62)";
+  ctx.lineWidth = 1.3;
+  ctx.setLineDash([4, 5]);
+  ctx.beginPath();
+  ctx.moveTo(anchor.x, anchor.y);
+  ctx.lineTo(target.x, target.y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#ffb347";
+  ctx.beginPath();
+  ctx.arc(target.x, target.y, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
   ctx.fillStyle = "rgba(4,8,16,0.90)";
-  ctx.strokeStyle = opts.border || "rgba(255,179,71,0.48)";
+  ctx.strokeStyle = "rgba(255,179,71,0.48)";
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.roundRect(x - pad, y - pad, width + pad * 2, size + pad * 2, 4);
+  ctx.roundRect(x, y, width, height, 4);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = color;
-  ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(text, cx, cy + 1);
-  ctx.restore();
-  return { x: x - pad, y: y - pad, w: width + pad * 2, h: size + pad * 2 };
-}
-
-function drawSitePlate(ctx, site) {
-  const cost = jumpCost(site);
-  const chip = `${cost.fuel}F·${cost.hours}H`;
-  const size = 35;
-  const pad = 12;
-  ctx.save();
+  ctx.textAlign = "left";
   ctx.font = `700 ${size}px ${FONT_COND}`;
-  if (site.id === "veyra" || site.id === "orun") {
-    const nameW = ctx.measureText(site.name).width;
-    const chipW = ctx.measureText(chip).width;
-    const width = Math.max(nameW, chipW) + pad * 2;
-    const height = size * 2 + 6 + pad * 2;
-    const x = site.id === "orun" ? site.x - width / 2 : site.x + site.radius + 16;
-    const y = site.id === "orun"
-      ? site.y - site.radius - 16 - height
-      : site.y - 62;
-    ctx.fillStyle = "rgba(4,8,16,0.90)";
-    ctx.strokeStyle = "rgba(255,179,71,0.48)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.roundRect(x, y, width, height, 4);
-    ctx.fill();
-    ctx.stroke();
-    ctx.textBaseline = "middle";
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#f2eee4";
-    ctx.fillText(site.name, x + pad, y + pad + size / 2);
-    ctx.fillStyle = "#ffb347";
-    ctx.fillText(chip, x + pad, y + pad + size + 6 + size / 2);
-    ctx.restore();
-    return { x, y, w: width, h: height };
-  }
+  ctx.fillStyle = "#f2eee4";
+  ctx.fillText(site.name, x + pad, y + pad + size / 2);
+  ctx.font = `700 ${small}px ${FONT_COND}`;
+  ctx.fillStyle = "#ffb347";
+  ctx.fillText(gain, x + pad, y + pad + size + 4 + small / 2);
+  ctx.fillStyle = hazard && hazard.type !== "none" ? "#ff5a5a" : "rgba(242,238,228,0.74)";
+  ctx.fillText(risk, x + pad, y + pad + size + 4 + small + 4 + small / 2);
+  ctx.restore();
+  return { x, y, w: width, h: height };
 }
 
 function drawLabel(ctx, text, x, y, color, align = "center", size = 28) {
@@ -843,9 +941,9 @@ function drawLabels(ctx, state) {
   for (const id of ids) {
     const site = siteById(id);
     if (!site) continue;
-    if (state.mode === "cover" && (id === "orun" || id === "veyra")) {
+    if (state.mode === "cover" && (id === "orun" || id === "veyra" || id === "sable")) {
       const box = drawSitePlate(ctx, site);
-      labelHits.push({ id, ...box });
+      if (box) labelHits.push({ id, ...box });
       continue;
     }
     const place = labelPlacement(site);
@@ -896,21 +994,24 @@ function drawBigRing(ctx, site, cx, cy, r, front) {
 }
 
 function drawBigPlanet(ctx, site, cx, cy, r) {
+  const base = site.palette?.[0] || "#2f9fb4";
+  const deep = site.palette?.[1] || "#071f33";
+  const accent = site.palette?.[2] || "#9ef7ff";
   const halo = ctx.createRadialGradient(cx, cy, r * 0.9, cx, cy, r * 1.16);
-  halo.addColorStop(0, "rgba(111,242,255,0.16)");
-  halo.addColorStop(0.55, "rgba(111,242,255,0.05)");
-  halo.addColorStop(1, "rgba(111,242,255,0)");
+  halo.addColorStop(0, rgba(accent, 0.16));
+  halo.addColorStop(0.55, rgba(accent, 0.05));
+  halo.addColorStop(1, rgba(accent, 0));
   ctx.fillStyle = halo;
   ctx.beginPath();
   ctx.arc(cx, cy, r * 1.16, 0, Math.PI * 2);
   ctx.fill();
 
   const body = ctx.createRadialGradient(cx - r * 0.42, cy - r * 0.46, r * 0.08, cx, cy, r * 1.02);
-  body.addColorStop(0, "#b9fbff");
-  body.addColorStop(0.18, "#5ed0df");
-  body.addColorStop(0.44, "#2f9fb4");
-  body.addColorStop(0.7, "#0d4a66");
-  body.addColorStop(0.9, "#071f33");
+  body.addColorStop(0, shade(base, 0.55));
+  body.addColorStop(0.18, shade(base, 0.26));
+  body.addColorStop(0.44, base);
+  body.addColorStop(0.7, shade(base, -0.36));
+  body.addColorStop(0.9, deep);
   body.addColorStop(1, "#020a12");
   ctx.fillStyle = body;
   ctx.beginPath();
@@ -923,7 +1024,7 @@ function drawBigPlanet(ctx, site, cx, cy, r) {
   ctx.clip();
   for (let i = 0; i < 8; i += 1) {
     const y = cy - r * 0.72 + i * r * 0.2;
-    ctx.fillStyle = i % 2 ? "rgba(158,247,255,0.075)" : "rgba(2,10,20,0.11)";
+    ctx.fillStyle = i % 2 ? rgba(accent, 0.075) : "rgba(2,10,20,0.11)";
     ctx.beginPath();
     ctx.ellipse(cx, y, r * 1.1, r * 0.075, 0.04, 0, Math.PI * 2);
     ctx.fill();
@@ -934,23 +1035,23 @@ function drawBigPlanet(ctx, site, cx, cy, r) {
     const x = cx + Math.cos(a) * d;
     const y = cy + Math.sin(a) * d * 0.86;
     const glow = ctx.createRadialGradient(x, y, 0, x, y, 7 + (i % 4) * 3);
-    glow.addColorStop(0, "rgba(190,255,255,0.65)");
-    glow.addColorStop(0.35, "rgba(111,242,255,0.22)");
-    glow.addColorStop(1, "rgba(111,242,255,0)");
+    glow.addColorStop(0, rgba(accent, 0.62));
+    glow.addColorStop(0.35, rgba(accent, 0.20));
+    glow.addColorStop(1, rgba(accent, 0));
     ctx.fillStyle = glow;
     ctx.beginPath();
     ctx.arc(x, y, 7 + (i % 4) * 3, 0, Math.PI * 2);
     ctx.fill();
   }
-  const shade = ctx.createLinearGradient(cx - r, cy, cx + r, cy);
-  shade.addColorStop(0, "rgba(2,4,10,0)");
-  shade.addColorStop(0.46, "rgba(2,4,10,0.10)");
-  shade.addColorStop(1, "rgba(2,4,10,0.78)");
-  ctx.fillStyle = shade;
+  const shadeGrad = ctx.createLinearGradient(cx - r, cy, cx + r, cy);
+  shadeGrad.addColorStop(0, "rgba(2,4,10,0)");
+  shadeGrad.addColorStop(0.46, "rgba(2,4,10,0.10)");
+  shadeGrad.addColorStop(1, "rgba(2,4,10,0.78)");
+  ctx.fillStyle = shadeGrad;
   ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
   ctx.restore();
 
-  ctx.strokeStyle = "rgba(158,247,255,0.55)";
+  ctx.strokeStyle = rgba(accent, 0.58);
   ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.arc(cx, cy, r + 1, Math.PI * 0.7, Math.PI * 1.52);
@@ -977,27 +1078,37 @@ function drawScanBeam(ctx, state) {
   };
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
-  ctx.strokeStyle = "rgba(111,242,255,0.20)";
-  ctx.lineWidth = 15;
+  ctx.strokeStyle = "rgba(111,242,255,0.18)";
+  ctx.lineWidth = 30;
   ctx.beginPath();
   ctx.moveTo(from.x, from.y);
   ctx.lineTo(tip.x, tip.y);
   ctx.stroke();
   const grad = ctx.createLinearGradient(from.x, from.y, to.x, to.y);
-  grad.addColorStop(0, "rgba(111,242,255,0.05)");
-  grad.addColorStop(0.2, "rgba(111,242,255,0.65)");
+  grad.addColorStop(0, "rgba(111,242,255,0.08)");
+  grad.addColorStop(0.2, "rgba(111,242,255,0.70)");
   grad.addColorStop(0.82, "rgba(220,255,255,0.95)");
   grad.addColorStop(1, "rgba(255,255,255,0)");
   ctx.strokeStyle = grad;
-  ctx.lineWidth = 5;
+  ctx.lineWidth = 12;
   ctx.beginPath();
   ctx.moveTo(from.x, from.y);
+  ctx.lineTo(tip.x, tip.y);
+  ctx.stroke();
+  const back = {
+    x: tip.x - (to.x - from.x) * 0.07,
+    y: tip.y - (to.y - from.y) * 0.07,
+  };
+  ctx.strokeStyle = "rgba(235,255,255,0.55)";
+  ctx.lineWidth = 18;
+  ctx.beginPath();
+  ctx.moveTo(back.x, back.y);
   ctx.lineTo(tip.x, tip.y);
   ctx.stroke();
   const pulse = 0.8 + 0.2 * Math.sin(clock * 12);
   ctx.fillStyle = "rgba(255,255,255,0.95)";
   ctx.beginPath();
-  ctx.arc(tip.x, tip.y, 6 * pulse, 0, Math.PI * 2);
+  ctx.arc(tip.x, tip.y, 10 * pulse, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = `rgba(111,242,255,${0.16 + (1 - t) * 0.38})`;
   ctx.lineWidth = 2;
@@ -1014,9 +1125,13 @@ function drawScanScene(ctx, state) {
   const focus = state.focus;
   const site = focus ? siteById(focus.site) : null;
   if (focus && site) {
-    drawBigRing(ctx, site, focus.x, focus.y, focus.radius, false);
-    drawBigPlanet(ctx, site, focus.x, focus.y, focus.radius);
-    drawBigRing(ctx, site, focus.x, focus.y, focus.radius, true);
+    if (site.ring) {
+      drawBigRing(ctx, site, focus.x, focus.y, focus.radius, false);
+      drawBigPlanet(ctx, site, focus.x, focus.y, focus.radius);
+      drawBigRing(ctx, site, focus.x, focus.y, focus.radius, true);
+    } else {
+      drawBigPlanet(ctx, site, focus.x, focus.y, focus.radius);
+    }
     ctx.save();
     ctx.strokeStyle = "rgba(111,242,255,0.55)";
     ctx.lineWidth = 2;
@@ -1036,9 +1151,6 @@ function drawScanScene(ctx, state) {
       ctx.stroke();
     }
     ctx.restore();
-    drawPlate(ctx, site.name, focus.x + 160, focus.y + 270, {
-      size: 80, color: "#f2eee4", border: "rgba(255,179,71,0.55)",
-    });
   }
   drawScanBeam(ctx, state);
   drawVignette(ctx);
@@ -1084,6 +1196,7 @@ function drawGateScene(ctx, state) {
 
   drawVignette(ctx);
   drawShipLayer(ctx, state);
+  if (view) drawGateForeground(ctx, view);
 }
 
 function drawChartedRing(ctx, site, state) {

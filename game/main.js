@@ -92,12 +92,12 @@ export class VelaReach {
       at: "haven",
       selected: "orun",
       log: [
+        { site: "SABLE", text: "· METEOR DEBRIS -34 HULL", tone: "danger" },
+        { site: "VEYRA II", text: "· BLOOM +1 RELIC", tone: "relic" },
         { site: "ORUN B", text: "· ION STORM -12 FUEL", tone: "danger" },
-        { site: "VEYRA II", text: "· BLOOM +1 RELIC +140 DATA", tone: "relic" },
-        { site: "KHEPRI", text: "· DEPOT +30 FUEL", tone: "fuel" },
       ],
-      ship: { x: 560, y: 440, angle: -0.15, scale: 1.1, thrust: 0.8, rcs: 0.8 },
-      mapLabels: ["orun", "veyra"],
+      ship: { x: 515, y: 455, angle: -0.12, scale: 1.0, thrust: 0.8, rcs: 0.8 },
+      mapLabels: ["orun", "veyra", "sable"],
       showRange: true,
     });
   }
@@ -115,29 +115,29 @@ export class VelaReach {
         "haven", "khepri", "veyra", "orun", "sable",
         "talun", "morn", "iora", "lumen", "gate",
       ],
-      scanned: ["veyra", "khepri", "sable", "orun"],
-      visited: ["haven", "khepri", "veyra", "sable", "orun"],
-      at: "veyra",
-      selected: "veyra",
+      scanned: ["veyra", "khepri", "sable"],
+      visited: ["haven", "khepri", "sable", "veyra", "orun"],
+      at: "orun",
+      selected: "orun",
       log: [
-        { site: "VEYRA II", text: "· BLOOM +1 RELIC +140 DATA", tone: "relic" },
-        { site: "ORUN B", text: "· ION STORM -12 FUEL", tone: "danger" },
-        { site: "KHEPRI", text: "· DEPOT +30 FUEL +60 DATA", tone: "fuel" },
+        { site: "SABLE", text: "· METEOR DEBRIS -34 HULL", tone: "danger" },
+        { site: "KHEPRI", text: "· DEPOT +30 FUEL", tone: "fuel" },
+        { site: "VEYRA II", text: "· BLOOM +1 RELIC", tone: "relic" },
       ],
-      ship: { x: 620, y: 730, angle: -0.75, scale: 0.7, thrust: 0.75, rcs: 0.8 },
-      focus: { site: "veyra", x: 840, y: 430, radius: 200 },
-      beam: { site: "veyra", t: 0.7, to: { x: 840, y: 430 } },
+      ship: { x: 900, y: 610, angle: -1.6, scale: 0.42, thrust: 0.85, rcs: 0.8 },
+      focus: { site: "orun", x: 840, y: 430, radius: 200 },
+      beam: { site: "orun", t: 0.7, to: { x: 840, y: 430 } },
       mapLabels: [],
       showRange: false,
       scanBeam: true,
       discovery: {
-        eyebrow: "RELIC FOUND",
+        eyebrow: "LAST FIND",
         name: "VEYRA II",
         line: "BLOOM",
         reward: "+1 RELIC",
-        carried: "CARRIED 4/6",
+        carried: "2 FINDS LOGGED",
         dataLine: "+140 DATA",
-        next: "NEXT TARGET ORUN B",
+        next: "",
         isRelic: true,
       },
     });
@@ -168,7 +168,7 @@ export class VelaReach {
       at: "gate",
       selected: "gate",
       upgrades: {
-        tank: true, optics: true, scoop: true, plating: true, resonator: true,
+        tank: true, optics: true, scoop: true, plating: true, resonator: false,
       },
       maxFuel: 125,
       maxHull: 130,
@@ -176,11 +176,11 @@ export class VelaReach {
         { site: "LUMEN", text: "· CHOIR +1 RELIC", tone: "relic" },
         { site: "ANVIL", text: "· HEART +1 RELIC", tone: "relic" },
         { site: "IORA", text: "· VOID +1 RELIC", tone: "relic" },
-        { site: "SABLE", text: "· SEAL +1 RELIC", tone: "relic" },
-        { site: "ORUN B", text: "· LATTICE +1 RELIC", tone: "relic" },
-        { site: "VEYRA II", text: "· BLOOM +1 RELIC", tone: "relic" },
+        { site: "SABLE", text: "· DEBRIS -34 HULL", tone: "danger" },
+        { site: "CINDER", text: "· SCOOP +30 FUEL", tone: "fuel" },
+        { site: "VELA GATE", text: "· SIX SLOTS LIT", tone: "event" },
       ],
-      ship: { x: 780, y: 380, angle: 0, scale: 0.62, thrust: 0.9, rcs: 0.8 },
+      ship: { x: 691, y: 420, angle: -0.52, scale: 0.5, thrust: 0.9, rcs: 0.8 },
       routeHistory: ["veyra", "orun", "sable", "iora", "anvil"],
       mapLabels: [],
       showRange: false,
@@ -606,9 +606,10 @@ export class VelaReach {
     document.addEventListener("click", (event) => {
       const target = event.target;
       if (!(target instanceof HTMLElement)) return;
-      if (target.id === "jumpBtn") this.jumpTo(this.state.selected);
-      else if (target.id === "scanBtn") this.scanCurrent();
-      else if (target.id === "startBtn") this.start();
+      if (target.id === "jumpBtn") {
+        if (target.dataset.action === "scan") this.scanCurrent();
+        else this.jumpTo(this.state.selected);
+      } else if (target.id === "startBtn") this.start();
       else if (target.id === "restartBtn") this.restart();
       else if (target.id === "finalJump") {
         if (this.state && this.state.mode === "gate" && this.state.relics >= RELICS_TO_WIN) {

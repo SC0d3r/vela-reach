@@ -14,7 +14,7 @@ export function resolveScan(site) {
 
 export function scanHours(state, site) {
   const optics = state.upgrades && state.upgrades.optics ? 3 : 0;
-  return Math.max(2, site.scanHours - optics);
+  return Math.max(2, Math.round(site.scanHours * 1.8) - optics);
 }
 
 export function hazardFor(site) {
@@ -63,7 +63,7 @@ export function cardModel(site, result, state) {
     name: site.name,
     line: found ? shortName(found.name) : "NO SIGNAL",
     reward: isRelic ? "+1 RELIC" : (data ? `+${data} DATA` : "SURVEY LOGGED"),
-    carried: isRelic ? `CARRIED ${state.relics}/6` : "",
+    carried: isRelic ? `${result.finds.length} FINDS LOGGED` : "",
     dataLine: data ? `+${data} DATA` : "",
     next: isRelic ? `NEXT TARGET ${nextRelicTarget(state, site.id)}` : "",
     isRelic,

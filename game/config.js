@@ -1,3 +1,6 @@
+// Winning line (hours at the 1.8x scale): Haven -> Veyra -> Orun (tank) ->
+// Sable (scoop) -> Iora -> Anvil -> Khepri -> Lumen -> Gate. Win on Day 14
+// with 10/125 fuel, 32/100 hull, 1,050 data and 6/6 relics.
 export const TITLE = "VELA REACH";
 
 export const CANVAS = { w: 1280, h: 800 };

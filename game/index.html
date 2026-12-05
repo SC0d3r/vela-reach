@@ -7,10 +7,11 @@
 
 <div class="hud-panel title-plate" id="titlePlate">
   <div class="plate-rule"></div>
-  <div class="wordmark">VELA REACH</div>
+  <div class="wordmark"><span>VELA</span><span>REACH</span></div>
   <div class="subtitle">SURVEY SHIP HALCYON</div>
   <div class="stake win">WIN: 6 RELICS · DAY 18</div>
   <div class="stake lose">LOSE: FUEL · HULL · CLOCK</div>
+  <div class="control-legend">J JUMP · S SCAN · U UPGRADE · R RESTART</div>
 </div>
 
 <div class="title-screen hud-panel" id="titleScreen">
@@ -33,14 +34,14 @@
     <div class="vital-line"><span class="vital-label">DATA</span><span class="vital-value" id="dataValue">1,240</span></div>
   </div>
   <div class="vital">
-    <div class="vital-line"><span class="vital-label">RELICS CARRIED</span><span class="vital-value" id="relicValue">3/6</span></div>
+    <div class="vital-line"><span class="vital-label">RELICS</span><span class="vital-value" id="relicValue">3/6</span></div>
     <div class="pips" id="relicPips"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </div>
   <div class="vital">
     <div class="vital-line"><span class="vital-label">DAY</span><span class="vital-value" id="dayValue">9 · 20:10</span></div>
     <div class="bar day"><i id="dayBar"></i></div>
+    <div class="days-left" id="daysLeftValue">9 DAYS LEFT</div>
   </div>
-  <div class="gate-progress" id="gateValue">AT GATE 3/6</div>
 </div>
 
 <div class="hud-panel log-panel" id="logPanel">
@@ -52,22 +53,22 @@
     <div class="site-title-block">
       <div class="site-name" id="siteName">ORUN B</div>
     </div>
-    <button id="scanBtn" class="scan-btn hidden">SCAN</button>
   </div>
   <div class="site-stats">
-    <div class="stat cost"><span class="stat-label">COST</span><span class="stat-value" id="siteJump">14F · 9H</span></div>
+    <div class="stat cost"><span class="stat-label" id="siteCostLabel">COST</span><span class="stat-value" id="siteJump">14F · 9H</span></div>
     <div class="stat reward"><span class="stat-label">DATA</span><span class="stat-value" id="siteData">120</span></div>
-    <div class="stat hazard"><span class="stat-label" id="siteHazardLabel">HAZARD</span><span class="stat-value" id="siteHazard">ION STORM</span></div>
-    <div class="stat signal"><span class="stat-label" id="siteSignalLabel">SIGNAL</span><span class="stat-value signal-value" id="siteSignal">92%</span></div>
+    <div class="stat hazard"><span class="stat-label" id="siteHazardLabel">RISK</span><span class="stat-value" id="siteHazard">ION STORM −12F</span></div>
+    <div class="stat signal"><span class="stat-label" id="siteSignalLabel">RELIC CHANCE</span><span class="stat-value signal-value" id="siteSignal">92%</span></div>
   </div>
+  <div class="card-deadline" id="cardDeadline">SCAN RESOLVES 0:12</div>
+  <div class="card-hint" id="cardHint">14F·9H → +230 DATA · 92% · −12F</div>
   <div class="site-actions">
     <button id="jumpBtn" class="jump-btn">JUMP</button>
   </div>
 </div>
 
 <div class="footer-strip" id="controlsHint">
-  <span>J JUMP · S SCAN</span>
-  <span>U SHOP</span>
+  <span id="hazardIntent">ION STORM: HITS ON APPROACH, −12 FUEL</span>
 </div>
 
 <div id="upgradePanel" class="hud-panel upgrade-panel hidden">
@@ -92,15 +93,13 @@
 
 <div id="gateOverlay" class="gate-overlay hidden">
   <div class="gate-title" id="gateTitle">GATE OPEN</div>
-  <div class="gate-anchor" id="gateAnchor">
-    <span class="gate-anchor-name">VELA GATE</span>
-    <span class="gate-anchor-count" id="gateAnchorRelics">6/6</span>
-  </div>
   <div class="gate-stats">
     <div class="gate-relics" id="gateRelics">6/6 RELICS</div>
     <div class="gate-finds" id="gateFinds">16/24 FINDS</div>
+    <div class="gate-deadline" id="gateDeadline">GATE CLOSES 4:00</div>
   </div>
   <button id="finalJump" class="final-jump">FINAL JUMP</button>
+  <div class="run-context" id="runContext">VELA REACH / DAY 17 06:00 / GATE APPROACH</div>
 </div>
 
 <div id="endOverlay" class="end-overlay hidden">

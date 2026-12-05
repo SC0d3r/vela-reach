@@ -104,13 +104,15 @@ export const HAVEN = {
 export const HAZARDS = {
   none: { label: "NONE", type: "none", amount: 0, text: "Clear approach" },
   ion: { label: "ION STORM", type: "radiation", amount: 12, text: "Charged dust front" },
-  debris: { label: "METEOR DEBRIS", type: "debris", amount: 18, text: "Debris field" },
+  debris: { label: "METEOR DEBRIS", type: "debris", amount: 34, text: "Debris field" },
   radiation: { label: "RADIATION", type: "radiation", amount: 12, text: "Radiation belt" },
   quake: { label: "QUAKE", type: "quake", amount: 8, text: "Seismic swarm" },
 };
 
+// Action hours run 1.8x the base estimate: a full survey can reach Day 18
+// while the six-relic winning line still lands around Day 14.
 export function jumpHours(au) {
-  return Math.round(4 + au * 2);
+  return Math.round((4 + au * 2) * 1.8);
 }
 
 export function jumpCost(site) {

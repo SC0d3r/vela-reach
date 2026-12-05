@@ -16,8 +16,7 @@ export function renderHud() {
   renderTitle(state);
   renderGate(state);
   renderToast(state);
-  const hint = el("controlsHint");
-  if (hint) hint.classList.toggle("hidden", state.mode === "title");
+  renderIntent(state);
   document.body.dataset.mode = state.mode;
 }
 
@@ -25,12 +24,32 @@ let current = null;
 
 const el = (id) => document.getElementById(id);
 
-function formatDay(minutes) {
+function dayParts(minutes) {
   const day = Math.floor(minutes / DAY_MINUTES) + 1;
   const rem = Math.floor(minutes % DAY_MINUTES);
   const h = String(Math.floor(rem / 60)).padStart(2, "0");
   const m = String(rem % 60).padStart(2, "0");
-  return `${day} · ${h}:${m}`;
+  return { day, clock: `${h}:${m}`, label: `${day}/${DAY_LIMIT} · ${h}:${m}` };
+}
+
+function hazardCard(site) {
+  const hazard = HAZARDS[site.hazard];
+  if (!hazard || hazard.type === "none") {
+    return { label: "RISK", value: "CLEAR", penalty: false };
+  }
+  const unit = hazard.type === "debris" ? "H" : hazard.type === "quake" ? "HRS" : "F";
+  const sign = hazard.type === "quake" ? "+" : "−";
+  return { label: hazard.label, value: `${sign}${hazard.amount}${unit}`, penalty: true };
+}
+
+function hazardIntent(site) {
+  const hazard = HAZARDS[site.hazard];
+  if (!hazard || hazard.type === "none") {
+    return { text: `${site.name}: CLEAR SCAN · NO HAZARD`, danger: false };
+  }
+  const unit = hazard.type === "debris" ? "HULL" : hazard.type === "quake" ? "HOURS" : "FUEL";
+  const sign = hazard.type === "quake" ? "+" : "−";
+  return { text: `${hazard.label}: ON SCAN, ${sign}${hazard.amount} ${unit}`, danger: true };
 }
 
 function selectedSite(state) {
@@ -56,8 +75,10 @@ function renderVitals(state) {
   setText("hullValue", `${Math.max(0, Math.round(state.hull))}/${maxHull}`);
   setText("dataValue", Math.max(0, Math.round(state.data)).toLocaleString("en-US"));
   setText("relicValue", `${state.relics}/${RELICS_TO_WIN}`);
-  setText("gateValue", `AT GATE ${state.relics}/${RELICS_TO_WIN}`);
-  setText("dayValue", formatDay(state.minutes));
+  const day = dayParts(state.minutes);
+  setText("dayValue", day.label);
+  const left = Math.max(0, DAY_LIMIT - day.day);
+  setText("daysLeftValue", `${left} DAY${left === 1 ? "" : "S"} LEFT`);
   setBar("fuelBar", state.fuel / maxFuel);
   setBar("hullBar", state.hull / maxHull);
 
@@ -121,40 +142,54 @@ function renderSiteCard(state) {
   const sealedGate = site.id === "gate" && state.relics < RELICS_TO_WIN;
   const rewardData = findsAt(site.id).reduce((sum, find) => sum + find.data, 0);
 
-  setText("siteJump", `${cost.fuel}F · ${cost.hours}H`);
+  const risk = hazardCard(site);
+  const reward = rewardData ? `+${rewardData} DATA` : "—";
+  const chance = signal === null ? "—" : `${signal}%`;
+  const canScan = atSite && site.id !== "haven" && site.id !== "gate"
+    && !(state.scanned || []).includes(site.id);
+
+  setText("siteCostLabel", canScan ? "SCAN COST" : "COST");
+  setText("siteJump", canScan ? `${scanTime}H` : `${cost.fuel}F · ${cost.hours}H`);
   setText("siteData", rewardData ? `+${rewardData}` : "—");
-  setText("siteHazardLabel", "HAZARD");
-  setText("siteHazard", HAZARDS[site.hazard] ? HAZARDS[site.hazard].label : "NONE");
-  setText("siteSignalLabel", site.id === "gate" ? "AT GATE" : "SIGNAL");
-  setText(
-    "siteSignal",
-    site.id === "gate"
-      ? `${state.relics}/${RELICS_TO_WIN}`
-      : signal === null ? "—" : `${signal}%`,
-  );
+  setText("siteHazardLabel", risk.label);
+  setText("siteHazard", risk.value);
+  setText("siteSignalLabel", "RELIC CHANCE");
+  setText("siteSignal", chance);
+
+  const hazardNode = el("siteHazard");
+  if (hazardNode) hazardNode.classList.toggle("penalty", risk.penalty);
 
   const signalNode = el("siteSignal");
   if (signalNode) {
     signalNode.classList.toggle("exact", Boolean(state.upgrades && state.upgrades.resonator && site.relic));
   }
 
-  const jump = el("jumpBtn");
-  if (jump) {
-    jump.disabled = Boolean(state.end) || atSite || (!sealedGate && state.fuel < cost.fuel);
-    jump.classList.toggle("disabled", jump.disabled);
-    jump.textContent = atSite
-      ? ((state.scanned || []).includes(site.id) ? "SURVEYED" : "ARRIVED")
-      : sealedGate
-        ? "SEALED"
-        : site.id === "gate" && state.relics >= RELICS_TO_WIN ? "FINAL JUMP" : "JUMP";
+  const hint = el("cardHint");
+  if (hint) {
+    const spend = canScan ? `SCAN ${scanTime}H` : `${cost.fuel}F·${cost.hours}H`;
+    hint.textContent = `${spend} → ${reward}·${chance}·${risk.penalty ? risk.value : "CLEAR"}`;
   }
 
-  const scan = el("scanBtn");
-  if (scan) {
-    const canScan = Boolean(state.at === site.id && site.id !== "haven" && site.id !== "gate" && !(state.scanned || []).includes(site.id));
-    scan.classList.toggle("hidden", !canScan);
-    scan.disabled = !canScan;
-    scan.textContent = canScan ? `SCAN ${scanTime}H` : "SCAN";
+  const deadline = el("cardDeadline");
+  if (deadline) {
+    const liveScan = state.mode === "scan";
+    deadline.classList.toggle("hidden", !liveScan);
+    if (liveScan) deadline.textContent = "SCAN RESOLVES 0:12";
+  }
+
+  const jump = el("jumpBtn");
+  if (jump) {
+    jump.dataset.action = canScan ? "scan" : "jump";
+    jump.disabled = Boolean(state.end)
+      || (!canScan && (atSite || (!sealedGate && state.fuel < cost.fuel)));
+    jump.classList.toggle("disabled", jump.disabled);
+    jump.textContent = canScan
+      ? `SCAN ${scanTime}H`
+      : atSite
+        ? ((state.scanned || []).includes(site.id) ? "SURVEYED" : "ARRIVED")
+        : sealedGate
+          ? "SEALED"
+          : site.id === "gate" && state.relics >= RELICS_TO_WIN ? "FINAL JUMP" : "JUMP";
   }
 
   card.classList.toggle("is-gate", site.id === "gate");
@@ -172,7 +207,7 @@ function renderUpgrades(state) {
   const spent = upgradeTotal(state);
   setText("upgradeHead", state.gateMode ? "REFIT PROGRESSION" : "UPGRADES");
   setText("upgradeData", Math.round(state.data).toLocaleString("en-US"));
-  setText("upgradeSpentFoot", state.gateMode ? ` · ${spent.toLocaleString("en-US")} SPENT` : "");
+  setText("upgradeSpentFoot", "");
 
   const meter = el("upgradeMeter");
   if (meter) {
@@ -204,7 +239,7 @@ function renderUpgrades(state) {
       main.append(name);
       const status = document.createElement("div");
       status.className = "gate-status";
-      status.textContent = owned ? "OWNED" : "AVAILABLE";
+      status.textContent = owned ? "OWNED" : `${upgrade.cost} DATA`;
       row.append(number, main, status);
       list.append(row);
     });
@@ -300,7 +335,18 @@ function renderGate(state) {
   if (!gate) return;
   setText("gateRelics", `${state.relics}/6 RELICS`);
   setText("gateFinds", `${state.discoveries}/24 FINDS`);
-  setText("gateAnchorRelics", `${state.relics}/6`);
+  setText("gateDeadline", "GATE CLOSES 4:00");
+  const day = dayParts(state.minutes);
+  setText("runContext", `VELA REACH / DAY ${day.day} ${day.clock} / GATE APPROACH`);
+}
+
+function renderIntent(state) {
+  const strip = el("controlsHint");
+  if (!strip) return;
+  const intent = hazardIntent(selectedSite(state));
+  const node = el("hazardIntent");
+  if (node) node.textContent = intent.text;
+  strip.classList.toggle("danger", intent.danger);
 }
 
 function renderToast(state) {
