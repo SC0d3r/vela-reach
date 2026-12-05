@@ -1,5 +1,5 @@
 import { findsAt } from "./discoveries.js";
-import { HAZARDS, siteById } from "./sites.js";
+import { HAZARDS, SITES, siteById } from "./sites.js";
 import { DAY_LIMIT, DAY_MINUTES, RELICS_TO_WIN } from "./config.js";
 
 export function resolveScan(site) {
@@ -37,6 +37,12 @@ export function checkEnd(state) {
   return null;
 }
 
+function nextRelicTarget(state, currentId) {
+  const next = SITES.find((site) => site.relic && site.id !== currentId
+    && !(state.scanned || []).includes(site.id));
+  return next ? next.name : "VELA GATE";
+}
+
 export function cardModel(site, result, state) {
   const found = result.relic || result.finds[0];
   const isRelic = Boolean(result.relic);
@@ -54,9 +60,12 @@ export function cardModel(site, result, state) {
   }
   return {
     eyebrow: isRelic ? "RELIC FOUND" : "SURVEY COMPLETE",
-    name: found ? found.name : site.name,
-    line: found ? found.short : "No signal resolved.",
-    reward: parts.join(" "),
+    name: site.name,
+    line: found ? shortName(found.name) : "NO SIGNAL",
+    reward: isRelic ? "+1 RELIC" : (data ? `+${data} DATA` : "SURVEY LOGGED"),
+    carried: isRelic ? `CARRIED ${state.relics}/6` : "",
+    dataLine: data ? `+${data} DATA` : "",
+    next: isRelic ? `NEXT TARGET ${nextRelicTarget(state, site.id)}` : "",
     isRelic,
     finds: result.finds,
     relics: state.relics,
@@ -65,10 +74,10 @@ export function cardModel(site, result, state) {
 }
 
 export function findLogLabel(site, find) {
-  if (find.relic) return `${site.name} · ${shortName(find.name)} +1 RELIC`;
-  if (find.fuel) return `${site.name} · ${shortName(find.name)} +${find.fuel} FUEL`;
-  if (find.hull) return `${site.name} · ${shortName(find.name)} +${find.hull} HULL`;
-  return `${site.name} · ${shortName(find.name)}`;
+  if (find.relic) return `${site.name} · ${shortName(find.name)} +1 RELIC +${find.data} DATA`;
+  if (find.fuel) return `${site.name} · ${shortName(find.name)} +${find.fuel} FUEL +${find.data} DATA`;
+  if (find.hull) return `${site.name} · ${shortName(find.name)} +${find.hull} HULL +${find.data} DATA`;
+  return `${site.name} · ${shortName(find.name)} +${find.data} DATA`;
 }
 
 export function shortName(name) {

@@ -9,7 +9,7 @@ export const SITES = [
   {
     id: "orun", name: "ORUN B", kind: "RUST DESERT",
     x: 760, y: 240, au: 2.4, fuel: 14, scanHours: 10,
-    hazard: "dust", relic: true, signal: 92, radius: 18, ring: false,
+    hazard: "ion", relic: true, signal: 92, radius: 18, ring: false,
     palette: ["#b46a3f", "#2a1008", "#ffb347"],
     feature: "dunes", labelSide: "right",
   },
@@ -29,14 +29,14 @@ export const SITES = [
   },
   {
     id: "sable", name: "SABLE REACH", kind: "DERELICT",
-    x: 700, y: 480, au: 3.6, fuel: 20, scanHours: 14,
+    x: 700, y: 480, au: 3.6, fuel: 16, scanHours: 14,
     hazard: "debris", relic: true, signal: 89, radius: 17, ring: false,
     palette: ["#7d8597", "#191b22", "#ff9b7a"],
     feature: "wreck", labelSide: "right",
   },
   {
     id: "iora", name: "IORA", kind: "ANOMALY",
-    x: 940, y: 300, au: 4.2, fuel: 22, scanHours: 16,
+    x: 940, y: 300, au: 4.2, fuel: 18, scanHours: 16,
     hazard: "radiation", relic: true, signal: 96, radius: 19, ring: false,
     palette: ["#9a6cff", "#1a0b33", "#d9a6ff"],
     feature: "anomaly", labelSide: "right",
@@ -57,14 +57,14 @@ export const SITES = [
   },
   {
     id: "anvil", name: "ANVIL", kind: "DERELICT",
-    x: 1020, y: 480, au: 5.4, fuel: 26, scanHours: 15,
+    x: 1020, y: 480, au: 5.4, fuel: 20, scanHours: 15,
     hazard: "debris", relic: true, signal: 91, radius: 18, ring: false,
     palette: ["#6e7d8f", "#10151d", "#9fc7ff"],
     feature: "drydock", labelSide: "left",
   },
   {
     id: "lumen", name: "LUMEN", kind: "RINGED GIANT",
-    x: 1080, y: 260, au: 6.0, fuel: 28, scanHours: 18,
+    x: 1080, y: 260, au: 6.0, fuel: 22, scanHours: 18,
     hazard: "radiation", relic: true, signal: 97, radius: 22, ring: true,
     palette: ["#c9c2a3", "#2a2618", "#ffe9b0"],
     feature: "bands", labelSide: "left",
@@ -87,7 +87,7 @@ export const SITES = [
 
 export const GATE = {
   id: "gate", name: "VELA GATE", kind: "PRECURSOR RING",
-  x: 1160, y: 400, au: 7.0, fuel: 30, scanHours: 6,
+  x: 1160, y: 400, au: 7.0, fuel: 24, scanHours: 6,
   hazard: "none", relic: false, signal: 0, radius: 34,
   palette: ["#ffb347", "#0a0e18", "#6ff2ff"],
   feature: "gate", labelSide: "left",
@@ -95,7 +95,7 @@ export const GATE = {
 
 export const HAVEN = {
   id: "haven", name: "HAVEN", kind: "SURVEY STATION",
-  x: 430, y: 480, au: 0, fuel: 0, scanHours: 0,
+  x: 430, y: 480, au: 0, fuel: 6, scanHours: 0,
   hazard: "none", relic: false, signal: 0, radius: 15,
   palette: ["#9fb8d8", "#111827", "#6ff2ff"],
   feature: "station",
@@ -103,8 +103,8 @@ export const HAVEN = {
 
 export const HAZARDS = {
   none: { label: "NONE", type: "none", amount: 0, text: "Clear approach" },
-  dust: { label: "DUST", type: "debris", amount: 12, text: "Abrasive dust storm" },
-  debris: { label: "DEBRIS", type: "debris", amount: 18, text: "Debris field" },
+  ion: { label: "ION STORM", type: "radiation", amount: 12, text: "Charged dust front" },
+  debris: { label: "METEOR DEBRIS", type: "debris", amount: 18, text: "Debris field" },
   radiation: { label: "RADIATION", type: "radiation", amount: 12, text: "Radiation belt" },
   quake: { label: "QUAKE", type: "quake", amount: 8, text: "Seismic swarm" },
 };

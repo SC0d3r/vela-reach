@@ -62,7 +62,7 @@ export const DISCOVERIES = [
   {
     id: "khepri-well", site: "khepri", name: "ICE WELL", relic: false,
     short: "Fuel under crust", text: "A clean fuel seam runs beneath the ice shelf.",
-    data: 60, fuel: 6, hull: 0, hours: 0,
+    data: 60, fuel: 30, hull: 0, hours: 0,
   },
   {
     id: "khepri-camp", site: "khepri", name: "FROZEN SURVEY", relic: false,
@@ -92,7 +92,7 @@ export const DISCOVERIES = [
   {
     id: "cinder-depot", site: "cinder", name: "CINDER DEPOT", relic: false,
     short: "A buoy in the rocks", text: "A depot buoy still spins among the broken rock.",
-    data: 80, fuel: 6, hull: 0, hours: 0,
+    data: 80, fuel: 30, hull: 0, hours: 0,
   },
   {
     id: "cinder-choir", site: "cinder", name: "GRAVEL CHOIR", relic: false,

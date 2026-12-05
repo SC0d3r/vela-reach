@@ -1,6 +1,4 @@
-import {
-  START, MAX_FUEL, MAX_HULL, DAY_LIMIT, DAY_MINUTES, RELICS_TO_WIN,
-} from "./config.js";
+import { START, MAX_FUEL, MAX_HULL, RELICS_TO_WIN, TITLE } from "./config.js";
 import {
   SITES, GATE, HAVEN, jumpCost, siteById, mapNodes,
 } from "./sites.js";
@@ -14,6 +12,8 @@ import { drawSystem, setScene, pickLabelAt } from "./render.js";
 import { renderHud, setHudState } from "./hud.js";
 
 // VELA REACH: the map is a promise; the clock is the price.
+document.title = TITLE;
+
 export class VelaReach {
   constructor(canvas) {
     this.canvas = canvas;
@@ -92,13 +92,12 @@ export class VelaReach {
       at: "haven",
       selected: "orun",
       log: [
-        { site: "SABLE", text: "· DEBRIS -18 HULL", tone: "danger" },
-        { site: "VEYRA II", text: "· BLOOM +1 RELIC", tone: "relic" },
-        { site: "KHEPRI", text: "· DEPOT +6 FUEL", tone: "fuel" },
-        { site: "ORUN B", text: "· DUST -12 HULL", tone: "danger" },
+        { site: "ORUN B", text: "· ION STORM -12 FUEL", tone: "danger" },
+        { site: "VEYRA II", text: "· BLOOM +1 RELIC +140 DATA", tone: "relic" },
+        { site: "KHEPRI", text: "· DEPOT +30 FUEL", tone: "fuel" },
       ],
-      ship: { x: 609, y: 363, angle: -0.636, scale: 1.1, thrust: 0.95, rcs: 1 },
-      mapLabels: ["orun", "gate", "haven"],
+      ship: { x: 560, y: 440, angle: -0.15, scale: 1.1, thrust: 0.8, rcs: 0.8 },
+      mapLabels: ["orun", "veyra"],
       showRange: true,
     });
   }
@@ -121,23 +120,24 @@ export class VelaReach {
       at: "veyra",
       selected: "veyra",
       log: [
-        { site: "TALUN", text: "· STORM +180 DATA", tone: "data" },
-        { site: "KHEPRI", text: "· DEPOT +6 FUEL", tone: "fuel" },
-        { site: "VEYRA II", text: "· BLOOM +1 RELIC", tone: "relic" },
-        { site: "SABLE", text: "· DEBRIS -18 HULL", tone: "danger" },
-        { site: "ORUN B", text: "· LATTICE +1 RELIC", tone: "relic" },
+        { site: "VEYRA II", text: "· BLOOM +1 RELIC +140 DATA", tone: "relic" },
+        { site: "ORUN B", text: "· ION STORM -12 FUEL", tone: "danger" },
+        { site: "KHEPRI", text: "· DEPOT +30 FUEL +60 DATA", tone: "fuel" },
       ],
-      ship: { x: 650, y: 610, angle: -0.69, scale: 0.9, thrust: 0.7, rcs: 0.8 },
-      focus: { site: "veyra", x: 1074, y: 420, radius: 260 },
-      beam: { site: "veyra", t: 0.62, to: { x: 846, y: 448 } },
+      ship: { x: 620, y: 730, angle: -0.75, scale: 0.7, thrust: 0.75, rcs: 0.8 },
+      focus: { site: "veyra", x: 840, y: 430, radius: 200 },
+      beam: { site: "veyra", t: 0.7, to: { x: 840, y: 430 } },
       mapLabels: [],
       showRange: false,
       scanBeam: true,
       discovery: {
         eyebrow: "RELIC FOUND",
-        name: "VEYRA BLOOM",
-        line: "A reef that sings",
-        reward: "+1 RELIC +140 DATA",
+        name: "VEYRA II",
+        line: "BLOOM",
+        reward: "+1 RELIC",
+        carried: "CARRIED 4/6",
+        dataLine: "+140 DATA",
+        next: "NEXT TARGET ORUN B",
         isRelic: true,
       },
     });
@@ -168,7 +168,7 @@ export class VelaReach {
       at: "gate",
       selected: "gate",
       upgrades: {
-        tank: true, optics: true, scoop: true, plating: true, resonator: false,
+        tank: true, optics: true, scoop: true, plating: true, resonator: true,
       },
       maxFuel: 125,
       maxHull: 130,
@@ -179,17 +179,15 @@ export class VelaReach {
         { site: "SABLE", text: "· SEAL +1 RELIC", tone: "relic" },
         { site: "ORUN B", text: "· LATTICE +1 RELIC", tone: "relic" },
         { site: "VEYRA II", text: "· BLOOM +1 RELIC", tone: "relic" },
-        { site: "TALUN", text: "· STORM +180 DATA", tone: "data" },
-        { site: "KHEPRI", text: "· DEPOT +6 FUEL", tone: "fuel" },
       ],
-      ship: { x: 460, y: 430, angle: -0.35, scale: 0.62, thrust: 0.9, rcs: 0.8 },
+      ship: { x: 780, y: 380, angle: 0, scale: 0.62, thrust: 0.9, rcs: 0.8 },
       routeHistory: ["veyra", "orun", "sable", "iora", "anvil"],
-      mapLabels: ["gate"],
+      mapLabels: [],
       showRange: false,
       showUpgrades: true,
       gateMode: true,
       gateOpen: true,
-      gateView: { x: 640, y: 400, radius: 210, t: 1, ignite: 6 },
+      gateView: { x: 760, y: 380, radius: 160, t: 1, ignite: 6 },
     });
   }
 
@@ -260,13 +258,13 @@ export class VelaReach {
     state.mode = "gateApproach";
     state.gateOpen = true;
     state.gateApproach = { started: performance.now(), duration: 2500 };
-    state.gateView = { x: 640, y: 400, radius: 60, t: 0, ignite: 0 };
+    state.gateView = { x: 760, y: 380, radius: 60, t: 0, ignite: 0 };
     state.selected = "gate";
     state.showUpgrades = false;
     state.discovery = null;
     state.toast = null;
     state.scanBeam = false;
-    state.ship = { x: 460, y: 430, angle: -0.35, scale: 0.62, thrust: 0.9, rcs: 0.8 };
+    state.ship = { x: 600, y: 380, angle: 0, scale: 0.62, thrust: 0.9, rcs: 0.8 };
   }
 
   updateGateApproach() {
@@ -277,7 +275,7 @@ export class VelaReach {
     const t = Math.min(1, elapsed / approach.duration);
     const eased = 1 - Math.pow(1 - t, 3);
     state.gateView.t = t;
-    state.gateView.radius = 60 + 150 * eased;
+    state.gateView.radius = 60 + 100 * eased;
     state.gateView.ignite = Math.min(6, Math.ceil(t * 6));
     if (t >= 1) {
       state.gateApproach = null;
@@ -611,7 +609,11 @@ export class VelaReach {
       else if (target.id === "scanBtn") this.scanCurrent();
       else if (target.id === "startBtn") this.start();
       else if (target.id === "restartBtn") this.restart();
-      else if (target.dataset.buy) this.buyUpgrade(target.dataset.buy);
+      else if (target.id === "finalJump") {
+        if (this.state && this.state.mode === "gate" && this.state.relics >= RELICS_TO_WIN) {
+          this.startGateApproach();
+        }
+      } else if (target.dataset.buy) this.buyUpgrade(target.dataset.buy);
     });
   }
 }

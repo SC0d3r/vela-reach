@@ -1,5 +1,8 @@
-<!doctype html><html><head><meta charset="utf-8"><link rel="icon" href="data:,"></head><body>
-<canvas id=game aria-label="Vela Reach: 12 worlds, 24 finds, 6 relics, 5 upgrades, 1 gate"></canvas>
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel=icon href="data:,">
+</head><body>
+<canvas id=game aria-label="Vela Reach"></canvas>
+<link rel=icon href="data:,">
 <link rel="stylesheet" href="styles.css">
 <script type="module" src="main.js"></script>
 
@@ -7,12 +10,8 @@
   <div class="plate-rule"></div>
   <div class="wordmark">VELA REACH</div>
   <div class="subtitle">SURVEY SHIP HALCYON</div>
-  <div class="counts">
-    <div>12 WORLDS · 24 FINDS</div>
-    <div>6 RELICS · 1 GATE</div>
-  </div>
-  <div class="stake win">WIN: 6 relics at the Gate before Day 18.</div>
-  <div class="stake lose">LOSE: fuel, hull, or the clock.</div>
+  <div class="stake win">WIN: 6 RELICS · DAY 18</div>
+  <div class="stake lose">LOSE: FUEL · HULL · CLOCK</div>
 </div>
 
 <div class="title-screen hud-panel" id="titleScreen">
@@ -35,17 +34,17 @@
     <div class="vital-line"><span class="vital-label">DATA</span><span class="vital-value" id="dataValue">1,240</span></div>
   </div>
   <div class="vital">
-    <div class="vital-line"><span class="vital-label">RELICS</span><span class="vital-value" id="relicValue">3/6</span></div>
+    <div class="vital-line"><span class="vital-label">RELICS CARRIED</span><span class="vital-value" id="relicValue">3/6</span></div>
     <div class="pips" id="relicPips"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </div>
   <div class="vital">
-    <div class="vital-line"><span class="vital-label">DAY</span><span class="vital-value" id="dayValue">9 18:40</span></div>
+    <div class="vital-line"><span class="vital-label">DAY</span><span class="vital-value" id="dayValue">9 · 20:10</span></div>
     <div class="bar day"><i id="dayBar"></i></div>
   </div>
+  <div class="gate-progress" id="gateValue">AT GATE 3/6</div>
 </div>
 
 <div class="hud-panel log-panel" id="logPanel">
-  <div class="log-head"><span>SURVEY LOG</span></div>
   <div class="log-list" id="logList"></div>
 </div>
 
@@ -53,22 +52,24 @@
   <div class="site-head">
     <div class="site-title-block">
       <div class="site-name" id="siteName">ORUN B</div>
-      <div class="site-kind" id="siteKind">RUST DESERT</div>
     </div>
     <button id="scanBtn" class="scan-btn hidden">SCAN</button>
   </div>
   <div class="site-stats">
-    <div class="stat"><span class="stat-label">JUMP</span><span class="stat-value" id="siteJump">14F · 9H</span></div>
-    <div class="stat"><span class="stat-label">SCAN</span><span class="stat-value" id="siteScan">10 HOURS</span></div>
-    <div class="stat"><span class="stat-label">HAZARD</span><span class="stat-value" id="siteHazard">DUST</span></div>
-    <div class="stat signal"><span class="stat-label" id="siteSignalLabel">RELIC SIGNAL</span><span class="stat-value signal-value" id="siteSignal">92%</span></div>
+    <div class="stat cost"><span class="stat-label">COST</span><span class="stat-value" id="siteJump">14F · 9H</span></div>
+    <div class="stat reward"><span class="stat-label">DATA</span><span class="stat-value" id="siteData">120</span></div>
+    <div class="stat hazard"><span class="stat-label" id="siteHazardLabel">HAZARD</span><span class="stat-value" id="siteHazard">ION STORM</span></div>
+    <div class="stat signal"><span class="stat-label" id="siteSignalLabel">SIGNAL</span><span class="stat-value signal-value" id="siteSignal">92%</span></div>
   </div>
   <div class="site-actions">
     <button id="jumpBtn" class="jump-btn">JUMP</button>
   </div>
 </div>
 
-<div class="controls-hint" id="controlsHint">J JUMP · S SCAN · U SHOP</div>
+<div class="footer-strip" id="controlsHint">
+  <span>J JUMP · S SCAN</span>
+  <span>U SHOP</span>
+</div>
 
 <div id="upgradePanel" class="hud-panel upgrade-panel hidden">
   <div class="panel-head" id="upgradeHead">UPGRADES</div>
@@ -82,17 +83,25 @@
 
 <div id="discoveryCard" class="discovery-card hidden">
   <div class="disc-eyebrow" id="discEyebrow">RELIC FOUND</div>
-  <div class="disc-name" id="discName">VEYRA BLOOM</div>
-  <div class="disc-line" id="discLine">A reef that sings</div>
-  <div class="disc-reward" id="discReward">+1 RELIC +140 DATA</div>
+  <div class="disc-name" id="discName">VEYRA II</div>
+  <div class="disc-line" id="discLine">BLOOM</div>
+  <div class="disc-reward" id="discReward">+1 RELIC</div>
+  <div class="disc-carried" id="discCarried">CARRIED 4/6</div>
+  <div class="disc-data" id="discData">+140 DATA</div>
+  <div class="disc-next" id="discNext">NEXT TARGET ORUN B</div>
 </div>
 
 <div id="gateOverlay" class="gate-overlay hidden">
   <div class="gate-title" id="gateTitle">GATE OPEN</div>
+  <div class="gate-anchor" id="gateAnchor">
+    <span class="gate-anchor-name">VELA GATE</span>
+    <span class="gate-anchor-count" id="gateAnchorRelics">6/6</span>
+  </div>
   <div class="gate-stats">
     <div class="gate-relics" id="gateRelics">6/6 RELICS</div>
     <div class="gate-finds" id="gateFinds">16/24 FINDS</div>
   </div>
+  <button id="finalJump" class="final-jump">FINAL JUMP</button>
 </div>
 
 <div id="endOverlay" class="end-overlay hidden">

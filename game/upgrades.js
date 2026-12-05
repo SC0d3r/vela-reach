@@ -1,26 +1,26 @@
 export const UPGRADES = [
   {
-    id: "tank", name: "AUXILIARY TANK", cost: 400,
+    id: "tank", name: "AUXILIARY TANK", cost: 250,
     line: "+25 MAX FUEL", detail: "A bladder tank bolted into the cargo spine.",
     tag: "FUEL",
   },
   {
-    id: "optics", name: "LONG OPTICS", cost: 500,
+    id: "optics", name: "LONG OPTICS", cost: 350,
     line: "SCAN TIME -3H", detail: "A wider aperture reads a site in fewer hours.",
     tag: "SCAN",
   },
   {
-    id: "scoop", name: "FUEL SCOOP", cost: 700,
+    id: "scoop", name: "FUEL SCOOP", cost: 300,
     line: "+6 FUEL PER SCAN", detail: "The scoop skims volatiles while the array works.",
     tag: "FUEL",
   },
   {
-    id: "plating", name: "HULL PLATING", cost: 350,
+    id: "plating", name: "HULL PLATING", cost: 200,
     line: "+30 HULL", detail: "Layered ceramic over the pressure frames.",
     tag: "HULL",
   },
   {
-    id: "resonator", name: "RELIC RESONATOR", cost: 650,
+    id: "resonator", name: "RELIC RESONATOR", cost: 400,
     line: "EXACT RELIC SITES", detail: "The resonator reads a relic's exact signal.",
     tag: "RELIC",
   },
