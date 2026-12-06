@@ -93,7 +93,7 @@ export class VelaReach {
       selected: "orun",
       log: [
         { site: "DAY 9 · 18:40 · VEYRA II", text: "· BLOOM · +1 RELIC · +140 DATA", tone: "relic" },
-        { site: "DAY 9 · 12:20 · SABLE", text: "· METEOR DEBRIS · −34 HULL", tone: "danger" },
+        { site: "DAY 9 · 12:20 · SABLE", text: "· METEOR DEBRIS · −18 HULL", tone: "danger" },
       ],
       ship: { x: 665, y: 500, angle: -0.55, scale: 0.44, thrust: 0.96, rcs: 0.8 },
       mapLabels: [],
@@ -104,7 +104,7 @@ export class VelaReach {
   scanState() {
     return this.newState({
       mode: "scan",
-      minutes: 14700,
+      minutes: 15762,
       fuel: 42,
       hull: 82,
       data: 1470,
@@ -119,7 +119,7 @@ export class VelaReach {
       at: "orun",
       selected: "orun",
       log: [
-        { site: "DAY 11 · 05:00", text: "· LATTICE +1 RELIC +230 DATA", tone: "relic" },
+        { site: "DAY 11 · 22:42", text: "· +1 RELIC · +230 DATA", tone: "relic" },
         { site: "DAY 11 · 04:42", text: "· ION −12 FUEL", tone: "danger" },
       ],
       ship: { x: 900, y: 620, angle: -1.6, scale: 0.42, thrust: 0.85, rcs: 0.8 },
@@ -171,10 +171,8 @@ export class VelaReach {
       maxFuel: 125,
       maxHull: 130,
       log: [
-        { site: "LUMEN", text: "· CHOIR +1 RELIC", tone: "relic" },
-        { site: "ANVIL", text: "· HEART +1 RELIC", tone: "relic" },
         { site: "IORA", text: "· VOID +1 RELIC", tone: "relic" },
-        { site: "SABLE", text: "· DEBRIS -34 HULL", tone: "danger" },
+        { site: "SABLE", text: "· DEBRIS -26 HULL", tone: "danger" },
         { site: "CINDER", text: "· SCOOP +30 FUEL", tone: "fuel" },
         { site: "VELA GATE", text: "· SIX SLOTS LIT", tone: "event" },
       ],
@@ -185,7 +183,7 @@ export class VelaReach {
       showUpgrades: true,
       gateMode: true,
       gateOpen: true,
-      gateView: { x: 760, y: 380, radius: 160, t: 1, ignite: 6 },
+      gateView: { x: 760, y: 370, radius: 160, t: 1, ignite: 6 },
     });
   }
 

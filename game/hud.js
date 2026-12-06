@@ -157,10 +157,9 @@ function renderSiteCard(state) {
     && !(state.scanned || []).includes(site.id);
 
   if (state.mode === "cover") {
-    const gain = `+${rewardData} DATA · ${chance} RELIC`;
     const scanGain = hazardActive
-      ? `${gain} · ${hazardLabel} ${hazardSign}${hazard.amount} ${hazardUnit}`
-      : gain;
+      ? `+${rewardData} DATA · ${chance} RELIC · ${hazardSign}${hazard.amount} ${hazardUnit}`
+      : `+${rewardData} DATA · ${chance} RELIC`;
     setText("coverJumpCost", `${cost.fuel} FUEL · ${cost.hours} HOURS`);
     setText("coverJumpGain", `ARRIVE AT ${site.name}`);
     setText("coverScanCost", `${scanTime} HOURS`);
@@ -371,8 +370,10 @@ function renderGate(state) {
   if (!gate) return;
   setText("gateRelics", `${state.relics}/6 RELICS`);
   setText("gateFinds", `${state.discoveries}/24 FINDS`);
-  setText("gateDeadline", "GATE CLOSES 4:00");
+  setText("gateDeadline", "GATE CLOSES IN 4:00");
   const day = dayParts(state.minutes);
+  setText("gateDay", `DAY ${day.day} / ${DAY_LIMIT}`);
+  setText("gateFuel", `FUEL ${Math.round(state.fuel)} / ${state.maxFuel || 100}`);
   setText("runContext", `VELA REACH / DAY ${day.day} ${day.clock} / GATE APPROACH`);
 }
 

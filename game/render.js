@@ -1276,7 +1276,7 @@ function drawCoverRoute(ctx, state) {
   const segments = [
     { from: veyra, to: sable, control: { x: 470, y: 470 }, color: "#ffb347", alpha: 0.82, width: 2.6, dash: [9, 8] },
     { from: sable, to: orun, control: { x: 625, y: 612 }, color: "#ffb347", alpha: 0.82, width: 2.6, dash: [9, 8] },
-    { from: orun, to: gate, control: { x: 900, y: 505 }, color: "#6ff2ff", alpha: 0.85, width: 2.8, dash: [5, 9] },
+    { from: orun, to: gate, control: { x: 985, y: 262 }, color: "#6ff2ff", alpha: 0.85, width: 2.8, dash: [5, 9] },
   ];
   for (const segment of segments) {
     ctx.save();
