@@ -134,7 +134,9 @@ function renderSiteCard(state) {
   const site = selectedSite(state);
   const card = el("siteCard");
   if (!card) return;
+  const maxFuel = state.maxFuel || 100;
   setText("siteName", site.name);
+  setText("siteKind", site.kind || "");
 
   const cost = jumpCost(site);
   const atSite = state.at === site.id;
@@ -148,21 +150,28 @@ function renderSiteCard(state) {
   const hazardActive = Boolean(hazard && hazard.type !== "none");
   const hazardUnit = hazard && hazard.type === "debris" ? "HULL" : hazard && hazard.type === "quake" ? "HOURS" : "FUEL";
   const hazardSign = hazard && hazard.type === "quake" ? "+" : "−";
+  const hazardLabel = hazard && hazard.label === "ION STORM" ? "ION" : hazard ? hazard.label : "RISK";
   const reward = rewardData ? `+${rewardData} DATA` : "—";
   const chance = signal === null ? "—" : `${signal}%`;
   const canScan = atSite && site.id !== "haven" && site.id !== "gate"
     && !(state.scanned || []).includes(site.id);
 
   if (state.mode === "cover") {
-    setText("siteCostLabel", "COST");
-    setText("siteJump", `${cost.fuel} FUEL · ${cost.hours} HOURS`);
-    setText("siteHazardLabel", "ON SCAN RISK");
-    setText("siteHazard", hazardActive ? `${hazard.label} ${hazardSign}${hazard.amount} ${hazardUnit}` : "CLEAR SCAN");
+    const gain = `+${rewardData} DATA · ${chance} RELIC`;
+    const scanGain = hazardActive
+      ? `${gain} · ${hazard.label} ${hazardSign}${hazard.amount} ${hazardUnit}`
+      : gain;
+    setText("coverJumpCost", `${cost.fuel} FUEL · ${cost.hours} HOURS`);
+    setText("coverJumpGain", gain);
+    setText("coverScanCost", `${scanTime} HOURS`);
+    setText("coverScanGain", scanGain);
+    const spare = Math.max(0, Math.round(state.fuel) - cost.fuel - GATE.fuel);
+    setText("coverFuel", `FUEL ${Math.round(state.fuel)}/${maxFuel} · GATE ${GATE.fuel} · SPARE ${spare}`);
   } else if (state.mode === "scan") {
     setText("siteCostLabel", "SCAN COST");
     setText("siteJump", `${scanTime} HOURS`);
-    setText("siteHazardLabel", hazardActive ? hazard.label : "RISK");
-    setText("siteHazard", hazardActive ? `ON SCAN ${hazardSign}${hazard.amount} ${hazardUnit}` : "CLEAR");
+    setText("siteHazardLabel", hazardActive ? hazardLabel : "RISK");
+    setText("siteHazard", hazardActive ? `${hazardSign}${hazard.amount} ${hazardUnit}` : "CLEAR");
   } else {
     setText("siteCostLabel", canScan ? "SCAN COST" : "COST");
     setText("siteJump", canScan ? `${scanTime}H` : `${cost.fuel}F · ${cost.hours}H`);
@@ -186,7 +195,7 @@ function renderSiteCard(state) {
     if (state.mode === "cover") {
       hint.textContent = "";
     } else if (state.mode === "scan") {
-      hint.textContent = `SCAN ${scanTime}H → ${reward}`;
+      hint.textContent = `SCAN ${scanTime}H · ${state.relics}/6`;
     } else {
       const spend = canScan ? `SCAN ${scanTime}H` : `${cost.fuel}F·${cost.hours}H`;
       hint.textContent = `${spend} → ${reward}·${chance}·${risk.penalty ? risk.value : "CLEAR"}`;
@@ -206,13 +215,17 @@ function renderSiteCard(state) {
     jump.disabled = Boolean(state.end)
       || (!canScan && (atSite || (!sealedGate && state.fuel < cost.fuel)));
     jump.classList.toggle("disabled", jump.disabled);
-    jump.textContent = canScan
-      ? `SCAN ${scanTime}H`
-      : atSite
-        ? ((state.scanned || []).includes(site.id) ? "SURVEYED" : "ARRIVED")
-        : sealedGate
-          ? "SEALED"
-          : site.id === "gate" && state.relics >= RELICS_TO_WIN ? "FINAL JUMP" : "JUMP";
+    if (state.mode === "scan") {
+      jump.textContent = `SCAN ${scanTime}H`;
+    } else {
+      jump.textContent = canScan
+        ? `SCAN ${scanTime}H`
+        : atSite
+          ? ((state.scanned || []).includes(site.id) ? "SURVEYED" : "ARRIVED")
+          : sealedGate
+            ? "SEALED"
+            : site.id === "gate" && state.relics >= RELICS_TO_WIN ? "FINAL JUMP" : "JUMP";
+    }
   }
 
   card.classList.toggle("is-gate", site.id === "gate");
@@ -247,7 +260,7 @@ function renderUpgrades(state) {
   list.replaceChildren();
 
   if (state.gateMode) {
-    UPGRADES.forEach((upgrade, index) => {
+    UPGRADES.slice(0, 3).forEach((upgrade, index) => {
       const owned = Boolean(state.upgrades[upgrade.id]);
       const row = document.createElement("div");
       row.className = `upgrade-row gate-row ${owned ? "owned" : "available"}`;
@@ -384,7 +397,7 @@ function renderToast(state) {
 function renderCover(state) {
   const line = el("coverContent");
   if (line) {
-    line.textContent = `${SITES.length} WORLDS / ${DISCOVERIES.length} DISCOVERIES / ${RELICS_TO_WIN} RELICS / ONE GATE`;
+    line.textContent = `${SITES.length} WORLDS · ${RELICS_TO_WIN} RELICS · ONE GATE`;
   }
   const toast = el("coverToast");
   if (!toast) return;

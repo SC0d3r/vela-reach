@@ -1202,30 +1202,80 @@ function drawCoverScene(ctx, state) {
   drawStars(ctx, state.seed || 1);
   drawCoverBody(ctx);
   drawCoverRoute(ctx, state);
-  for (const id of ["veyra", "sable", "orun"]) {
-    const site = siteById(id);
-    if (site) drawSite(ctx, site, state);
-  }
+  drawCoverMarkers(ctx, state);
   drawGate(ctx, GATE, state);
   drawCoverBeat(ctx, state);
   drawVignette(ctx);
   drawShipLayer(ctx, state);
-  drawLabels(ctx, state);
 }
 
 function drawCoverBody(ctx) {
-  drawBigPlanet(ctx, { palette: ["#b46a3f", "#2a1008", "#ffb347"] }, 1000, 300, 120);
+  const cx = 850;
+  const cy = 400;
+  const r = 275;
+  drawBigPlanet(ctx, { palette: ["#b46a3f", "#2a1008", "#ffb347"] }, cx, cy, r);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.clip();
+  for (let i = 0; i < 16; i += 1) {
+    const y = cy - r * 0.56 + i * r * 0.09;
+    ctx.strokeStyle = i % 2 ? "rgba(255,179,71,0.075)" : "rgba(42,16,8,0.11)";
+    ctx.lineWidth = 2 + (i % 3);
+    ctx.beginPath();
+    ctx.ellipse(cx - r * 0.08, y, r * 1.05, r * 0.036, 0.03, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 7; i += 1) {
+    ctx.strokeStyle = "rgba(255,206,138,0.11)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(cx - r * 0.34, cy + r * 0.26 + i * 13, r * (0.42 + i * 0.05), 0.12, 1.02);
+    ctx.stroke();
+  }
+  const term = ctx.createLinearGradient(cx - r * 0.2, cy, cx + r, cy);
+  term.addColorStop(0, "rgba(2,4,10,0)");
+  term.addColorStop(0.55, "rgba(2,4,10,0.18)");
+  term.addColorStop(1, "rgba(2,4,10,0.84)");
+  ctx.fillStyle = term;
+  ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  ctx.restore();
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,179,71,0.80)";
+  ctx.lineWidth = 3;
+  ctx.shadowColor = "rgba(255,179,71,0.52)";
+  ctx.shadowBlur = 16;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + 2, Math.PI * 1.02, Math.PI * 1.72);
+  ctx.stroke();
+  ctx.restore();
+
+  const mx = cx + r * 0.92;
+  const my = cy - r * 0.62;
+  const mr = 13;
+  const moon = ctx.createRadialGradient(mx - 4, my - 4, 1, mx, my, mr);
+  moon.addColorStop(0, "#f3e6d2");
+  moon.addColorStop(0.55, "#b7a08a");
+  moon.addColorStop(1, "#3a2a20");
+  ctx.fillStyle = moon;
+  ctx.beginPath();
+  ctx.arc(mx, my, mr, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 function drawCoverRoute(ctx, state) {
   const ship = state.ship;
-  const sable = siteById("sable");
-  const orun = siteById("orun");
-  if (!ship || !sable || !orun) return;
+  if (!ship) return;
+  const veyra = { x: 480, y: 380 };
+  const sable = { x: 560, y: 540 };
+  const orun = { x: 690, y: 585 };
+  const gate = { x: 1160, y: 400 };
   const segments = [
-    { from: ship, to: sable, control: { x: 560, y: 500 }, color: "#ffb347", alpha: 0.82, width: 2.6, dash: [9, 8] },
-    { from: sable, to: orun, control: { x: 735, y: 360 }, color: "#ffb347", alpha: 0.82, width: 2.6, dash: [9, 8] },
-    { from: orun, to: GATE, control: { x: 980, y: 300 }, color: "#6ff2ff", alpha: 0.85, width: 2.8, dash: [5, 9] },
+    { from: veyra, to: sable, control: { x: 470, y: 470 }, color: "#ffb347", alpha: 0.82, width: 2.6, dash: [9, 8] },
+    { from: sable, to: orun, control: { x: 625, y: 612 }, color: "#ffb347", alpha: 0.82, width: 2.6, dash: [9, 8] },
+    { from: orun, to: gate, control: { x: 900, y: 505 }, color: "#6ff2ff", alpha: 0.85, width: 2.8, dash: [5, 9] },
   ];
   for (const segment of segments) {
     ctx.save();
@@ -1238,47 +1288,52 @@ function drawCoverRoute(ctx, state) {
     ctx.restore();
     drawRoute(ctx, segment.from, segment.to, segment.control, segment.color, segment.width, segment.alpha, segment.dash);
   }
-  for (const site of [sable, orun]) {
-    ctx.save();
-    ctx.strokeStyle = "rgba(255,179,71,0.68)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(site.x, site.y, site.radius + 7, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  }
+}
+
+function drawCoverMarkers(ctx, state) {
+  const veyra = siteById("veyra");
+  const sable = siteById("sable");
+  if (veyra) drawSite(ctx, { ...veyra, x: 480, y: 380 }, state);
+  if (sable) drawSite(ctx, { ...sable, x: 560, y: 540 }, state);
+  drawLabel(ctx, "VEYRA II", 480, 422, "#fff4cc", "center", 20);
+  drawLabel(ctx, "SABLE REACH", 560, 500, "#fff4cc", "center", 20);
+  drawLabel(ctx, "VELA GATE", 1160, 344, "#6ff2ff", "center", 22);
 }
 
 function drawCoverBeat(ctx, state) {
-  const site = siteById("orun");
-  if (!site) return;
-  const glow = ctx.createRadialGradient(site.x, site.y, site.radius, site.x, site.y, site.radius + 30);
-  glow.addColorStop(0, "rgba(111,242,255,0.22)");
+  const cx = 850;
+  const cy = 400;
+  const r = 275;
+  const glow = ctx.createRadialGradient(cx, cy, r, cx, cy, r + 40);
+  glow.addColorStop(0, "rgba(111,242,255,0.20)");
   glow.addColorStop(1, "rgba(111,242,255,0)");
   ctx.fillStyle = glow;
   ctx.beginPath();
-  ctx.arc(site.x, site.y, site.radius + 30, 0, Math.PI * 2);
+  ctx.arc(cx, cy, r + 40, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.save();
-  ctx.translate(site.x, site.y);
-  ctx.rotate(clock * 0.8);
+  ctx.translate(cx, cy);
+  ctx.rotate(clock * 0.45);
   ctx.strokeStyle = "rgba(111,242,255,0.86)";
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.arc(0, 0, site.radius + 14, -0.55, 0.55);
+  ctx.arc(0, 0, r + 12, -0.32, 0.32);
   ctx.stroke();
-  ctx.strokeStyle = "rgba(111,242,255,0.26)";
+  ctx.strokeStyle = "rgba(111,242,255,0.24)";
   ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.arc(0, 0, site.radius + 14, 0.55, Math.PI * 1.4);
+  ctx.arc(0, 0, r + 12, 0.32, Math.PI * 1.5);
   ctx.stroke();
   ctx.restore();
 
+  drawLabel(ctx, "ORUN B", 700, 344, "#ffb347", "left", 46);
+  drawLabel(ctx, "RUST DESERT · RELIC 92%", 700, 378, "#f2eee4", "left", 22);
+
   for (let i = 0; i < 3; i += 1) {
-    const h = 6 + i * 5;
+    const h = 8 + i * 6;
     ctx.fillStyle = `rgba(111,242,255,${0.48 + i * 0.16})`;
-    ctx.fillRect(site.x + 24 + i * 7, site.y + 18 - h, 4, h);
+    ctx.fillRect(700 + i * 9, 618 - h, 5, h);
   }
 }
 

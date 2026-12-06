@@ -43,7 +43,6 @@
   <div class="vital">
     <div class="vital-line"><span class="vital-label">DAY</span><span class="vital-value" id="dayValue">9 · 20:10</span></div>
     <div class="bar day"><i id="dayBar"></i></div>
-    <div class="days-left" id="daysLeftValue">9 DAYS LEFT</div>
   </div>
 </div>
 
@@ -55,16 +54,30 @@
   <div class="site-head">
     <div class="site-title-block">
       <div class="site-name" id="siteName">ORUN B</div>
+      <div class="site-kind" id="siteKind">RUST DESERT · RELIC 92%</div>
     </div>
   </div>
   <div class="site-stats">
-    <div class="stat cost"><span class="stat-label" id="siteCostLabel">COST</span><span class="stat-value" id="siteJump">14F · 9H</span></div>
-    <div class="stat reward"><span class="stat-label">DATA</span><span class="stat-value" id="siteData">120</span></div>
-    <div class="stat hazard"><span class="stat-label" id="siteHazardLabel">RISK</span><span class="stat-value" id="siteHazard">ION STORM −12F</span></div>
+    <div class="stat cost"><span class="stat-label" id="siteCostLabel">SCAN COST</span><span class="stat-value" id="siteJump">18 HOURS</span></div>
+    <div class="stat reward"><span class="stat-label">DATA</span><span class="stat-value" id="siteData">+230</span></div>
+    <div class="stat hazard"><span class="stat-label" id="siteHazardLabel">ION</span><span class="stat-value" id="siteHazard">−12 FUEL</span></div>
     <div class="stat signal"><span class="stat-label" id="siteSignalLabel">RELIC CHANCE</span><span class="stat-value signal-value" id="siteSignal">92%</span></div>
   </div>
+  <div class="cover-branches" id="coverBranches">
+    <div class="branch-row">
+      <span class="branch-key">JUMP <b>J</b></span>
+      <span class="branch-cost" id="coverJumpCost">14 FUEL · 16 HOURS</span>
+      <span class="branch-gain" id="coverJumpGain">+230 DATA · 92% RELIC</span>
+    </div>
+    <div class="branch-row scan">
+      <span class="branch-key">SCAN <b>S</b></span>
+      <span class="branch-cost" id="coverScanCost">18 HOURS</span>
+      <span class="branch-gain" id="coverScanGain">+230 DATA · 92% RELIC · ION STORM −12 FUEL</span>
+    </div>
+    <div class="card-fuel" id="coverFuel">FUEL 68/100 · JUMP 14 · GATE 24 · SPARE 30</div>
+  </div>
   <div class="card-deadline" id="cardDeadline">SCAN RESOLVES 0:12</div>
-  <div class="card-hint" id="cardHint">14F·9H → +230 DATA · 92% · −12F</div>
+  <div class="card-hint" id="cardHint">SCAN 18H · 4/6 RELICS</div>
   <div class="site-actions">
     <button id="jumpBtn" class="jump-btn">JUMP</button>
   </div>
