@@ -1345,8 +1345,7 @@ body[data-mode="scan"] .site-card {
   bottom: auto;
   width: 430px;
   height: 420px;
-  display: flex;
-  flex-direction: column;
+  display: none;
 }
 
 body[data-mode="scan"] .site-name {
@@ -1436,7 +1435,10 @@ body[data-mode="scan"] .log-line {
 body[data-mode="gate"] .title-plate,
 body[data-mode="gate"] .site-card,
 body[data-mode="gate"] .footer-strip,
-body[data-mode="gate"] .vitals {
+body[data-mode="gate"] .vitals,
+body[data-mode="gate"] .upgrade-panel,
+body[data-mode="gate"] .log-panel,
+body[data-mode="gate"] .run-context {
   display: none;
 }
 
@@ -1684,7 +1686,7 @@ body[data-mode="cover"] .cover-branches {
 
 .branch-row {
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
+  grid-template-columns: 120px minmax(0, 1fr);
   grid-template-areas:
     "key cost"
     "key gain";
@@ -1701,10 +1703,10 @@ body[data-mode="cover"] .cover-branches {
 .branch-key {
   grid-area: key;
   font-family: var(--cond);
-  font-size: 26px;
+  font-size: 22px;
   line-height: 1;
   font-weight: 800;
-  letter-spacing: 1px;
+  letter-spacing: 0.6px;
   color: #ffb347;
   white-space: nowrap;
 }
@@ -1752,6 +1754,11 @@ body[data-mode="cover"] .cover-branches {
 }
 
 body[data-mode="cover"] .footer-strip {
+  display: none;
+}
+
+body[data-mode="cover"] .upgrade-panel,
+body[data-mode="cover"] .gate-overlay {
   display: none;
 }
 

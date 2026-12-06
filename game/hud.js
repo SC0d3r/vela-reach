@@ -159,14 +159,14 @@ function renderSiteCard(state) {
   if (state.mode === "cover") {
     const gain = `+${rewardData} DATA · ${chance} RELIC`;
     const scanGain = hazardActive
-      ? `${gain} · ${hazard.label} ${hazardSign}${hazard.amount} ${hazardUnit}`
+      ? `${gain} · ${hazardLabel} ${hazardSign}${hazard.amount} ${hazardUnit}`
       : gain;
     setText("coverJumpCost", `${cost.fuel} FUEL · ${cost.hours} HOURS`);
-    setText("coverJumpGain", gain);
+    setText("coverJumpGain", `ARRIVE AT ${site.name}`);
     setText("coverScanCost", `${scanTime} HOURS`);
     setText("coverScanGain", scanGain);
-    const spare = Math.max(0, Math.round(state.fuel) - cost.fuel - GATE.fuel);
-    setText("coverFuel", `FUEL ${Math.round(state.fuel)}/${maxFuel} · GATE ${GATE.fuel} · SPARE ${spare}`);
+    const afterJump = Math.max(0, Math.round(state.fuel) - cost.fuel);
+    setText("coverFuel", `AFTER JUMP ${afterJump} FUEL · GATE NEEDS ${GATE.fuel}`);
   } else if (state.mode === "scan") {
     setText("siteCostLabel", "SCAN COST");
     setText("siteJump", `${scanTime} HOURS`);

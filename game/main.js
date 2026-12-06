@@ -119,7 +119,7 @@ export class VelaReach {
       at: "orun",
       selected: "orun",
       log: [
-        { site: "DAY 11 · 05:00", text: "· LATTICE +1 RELIC", tone: "relic" },
+        { site: "DAY 11 · 05:00", text: "· LATTICE +1 RELIC +230 DATA", tone: "relic" },
         { site: "DAY 11 · 04:42", text: "· ION −12 FUEL", tone: "danger" },
       ],
       ship: { x: 900, y: 620, angle: -1.6, scale: 0.42, thrust: 0.85, rcs: 0.8 },
@@ -131,9 +131,9 @@ export class VelaReach {
       discovery: {
         eyebrow: "RELIC FOUND",
         name: "SUNKEN LATTICE",
-        line: "ORUN B · RUST DESERT",
+        line: "ORUN B · 92% RELIC",
         reward: "+1 RELIC",
-        carried: "4/6 RELICS",
+        carried: "SCAN 18H · ION −12 FUEL",
         dataLine: "+230 DATA",
         next: "NEXT TARGET IORA",
         isRelic: true,

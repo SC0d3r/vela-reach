@@ -486,7 +486,7 @@ function drawCometTail(ctx, site) {
   ctx.fill();
 }
 
-function drawGate(ctx, gate, state, view = null) {
+function drawGate(ctx, gate, state, view = null, showSlots = true) {
   const x = view ? view.x : gate.x;
   const y = view ? view.y : gate.y;
   const r = view ? view.radius : gate.radius;
@@ -553,6 +553,7 @@ function drawGate(ctx, gate, state, view = null) {
   ctx.shadowBlur = 0;
 
   for (let i = 0; i < 6; i += 1) {
+    if (!showSlots) break;
     const angle = -Math.PI / 2 + (i / 6) * Math.PI * 2;
     const sx = x + Math.cos(angle) * r;
     const sy = y + Math.sin(angle) * r;
@@ -1203,7 +1204,7 @@ function drawCoverScene(ctx, state) {
   drawCoverBody(ctx);
   drawCoverRoute(ctx, state);
   drawCoverMarkers(ctx, state);
-  drawGate(ctx, GATE, state);
+  drawGate(ctx, GATE, state, null, false);
   drawCoverBeat(ctx, state);
   drawVignette(ctx);
   drawShipLayer(ctx, state);
