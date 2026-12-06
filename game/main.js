@@ -94,11 +94,12 @@ export class VelaReach {
       log: [
         { site: "SABLE", text: "· METEOR DEBRIS -34 HULL", tone: "danger" },
         { site: "VEYRA II", text: "· BLOOM +1 RELIC", tone: "relic" },
-        { site: "ORUN B", text: "· ION STORM -12 FUEL", tone: "danger" },
+        { site: "ORUN B", text: "· ION STORM ON SCAN -12 FUEL", tone: "danger" },
       ],
-      ship: { x: 515, y: 455, angle: -0.12, scale: 1.0, thrust: 0.8, rcs: 0.8 },
-      mapLabels: ["orun", "veyra", "sable"],
-      showRange: true,
+      ship: { x: 405, y: 445, angle: 0.172, scale: 1.0, thrust: 0.8, rcs: 0.8 },
+      mapLabels: ["orun", "veyra", "sable", "gate"],
+      coverDiscovery: { label: "SCAN MATCH", name: "VEYRA BLOOM", data: 140 },
+      showRange: false,
     });
   }
 
@@ -124,7 +125,7 @@ export class VelaReach {
         { site: "KHEPRI", text: "· DEPOT +30 FUEL", tone: "fuel" },
         { site: "VEYRA II", text: "· BLOOM +1 RELIC", tone: "relic" },
       ],
-      ship: { x: 900, y: 610, angle: -1.6, scale: 0.42, thrust: 0.85, rcs: 0.8 },
+      ship: { x: 900, y: 590, angle: -1.6, scale: 0.42, thrust: 0.85, rcs: 0.8 },
       focus: { site: "orun", x: 840, y: 430, radius: 200 },
       beam: { site: "orun", t: 0.7, to: { x: 840, y: 430 } },
       mapLabels: [],

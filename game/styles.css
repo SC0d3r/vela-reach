@@ -890,23 +890,27 @@ button {
 
 .run-context {
   position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 1280px;
+  left: 24px;
+  right: 24px;
+  bottom: 12px;
+  width: auto;
   height: 52px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  padding-left: 24px;
-  border-top: 1px solid rgba(255, 179, 71, 0.26);
-  background: linear-gradient(180deg, rgba(6, 10, 20, 0.82), rgba(4, 7, 14, 0.98));
+  padding: 0 18px;
+  border: 1px solid rgba(255, 179, 71, 0.30);
+  border-radius: 6px;
+  background: rgba(6, 10, 20, 0.92);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   font-family: var(--cond);
-  font-size: 34px;
+  font-size: 32px;
   line-height: 1;
   font-weight: 700;
-  letter-spacing: 2px;
+  letter-spacing: 1.5px;
   color: rgba(242, 238, 228, 0.86);
   white-space: nowrap;
+  overflow: hidden;
   pointer-events: none;
 }
 
@@ -1282,7 +1286,7 @@ body[data-mode="scan"] .site-card {
   right: 24px;
   top: 146px;
   bottom: auto;
-  width: 380px;
+  width: 340px;
   height: 380px;
 }
 
@@ -1290,24 +1294,48 @@ body[data-mode="scan"] .site-name {
   font-size: 56px;
 }
 
+body[data-mode="scan"] .site-stats {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  row-gap: 4px;
+}
+
 body[data-mode="scan"] .stat-label {
-  font-size: 27px;
+  font-size: 24px;
 }
 
 body[data-mode="scan"] .stat-value {
-  font-size: 40px;
+  min-width: 0;
+  font-size: 34px;
+}
+
+body[data-mode="scan"] .stat.cost .stat-value {
+  font-size: 30px;
+}
+
+body[data-mode="scan"] .stat.hazard {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+
+body[data-mode="scan"] .stat.hazard .stat-value {
+  font-size: 24px;
 }
 
 body[data-mode="scan"] .signal-value {
-  font-size: 48px;
+  font-size: 42px;
 }
 
-body[data-mode="scan"] .site-stats {
-  row-gap: 2px;
+body[data-mode="scan"] .card-deadline {
+  font-size: 27px;
+  letter-spacing: 0.5px;
 }
 
 body[data-mode="scan"] .card-hint {
-  font-size: 19px;
+  font-size: 24px;
 }
 
 .discovery-card.is-relic .disc-reward {
@@ -1375,6 +1403,257 @@ body[data-mode="lose"] .log-panel,
 body[data-mode="lose"] .site-card,
 body[data-mode="lose"] .footer-strip {
   display: none;
+}
+
+/* ---------- cover: chart hero, title above, stakes strip below ---------- */
+
+body[data-mode="cover"] .title-plate {
+  left: 24px;
+  top: 20px;
+  width: 660px;
+  padding: 10px 18px 12px;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto auto;
+  column-gap: 16px;
+  row-gap: 2px;
+  align-content: start;
+}
+
+body[data-mode="cover"] .plate-rule {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  margin-bottom: 6px;
+}
+
+body[data-mode="cover"] .wordmark {
+  grid-column: 1;
+  grid-row: 2 / span 3;
+  font-size: 68px;
+  line-height: 0.84;
+  letter-spacing: 1px;
+}
+
+body[data-mode="cover"] .subtitle {
+  grid-column: 2;
+  grid-row: 2;
+  margin-top: 0;
+  font-size: 24px;
+  letter-spacing: 1.5px;
+}
+
+body[data-mode="cover"] .stake.win {
+  grid-column: 2;
+  grid-row: 3;
+  margin-top: 0;
+  font-size: 22px;
+}
+
+body[data-mode="cover"] .stake.lose {
+  grid-column: 2;
+  grid-row: 4;
+  margin-top: 0;
+  font-size: 22px;
+}
+
+body[data-mode="cover"] .content-line {
+  grid-column: 1 / -1;
+  grid-row: 5;
+  margin-top: 2px;
+  font-family: var(--cond);
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #6ff2ff;
+  white-space: nowrap;
+}
+
+body[data-mode="cover"] .control-legend {
+  grid-column: 1 / -1;
+  grid-row: 6;
+  margin-top: 4px;
+  padding-top: 4px;
+  font-size: 19px;
+}
+
+body[data-mode="cover"] .cover-toast {
+  position: absolute;
+  right: 24px;
+  top: 24px;
+  padding: 8px 14px;
+  border: 1px solid rgba(111, 242, 255, 0.45);
+  border-radius: 6px;
+  background: rgba(6, 10, 20, 0.94);
+  box-shadow: 0 0 30px rgba(111, 242, 255, 0.12);
+  font-family: var(--cond);
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #6ff2ff;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+body[data-mode="cover"] .vitals {
+  left: 24px;
+  right: 24px;
+  top: auto;
+  bottom: 48px;
+  width: auto;
+  height: 90px;
+  padding: 8px 18px;
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+}
+
+body[data-mode="cover"] .vital {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+}
+
+body[data-mode="cover"] .vital-line {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+body[data-mode="cover"] .vital-label {
+  font-size: 20px;
+  letter-spacing: 0.8px;
+}
+
+body[data-mode="cover"] .vital-value {
+  font-size: 34px;
+}
+
+body[data-mode="cover"] #fuelValue {
+  font-size: 38px;
+}
+
+body[data-mode="cover"] .days-left {
+  margin-top: 0;
+  font-size: 16px;
+}
+
+body[data-mode="cover"] .bar {
+  margin-top: 2px;
+}
+
+body[data-mode="cover"] .bar.fuel {
+  height: 6px;
+  margin-top: 2px;
+}
+
+body[data-mode="cover"] .bar.day {
+  display: none;
+}
+
+body[data-mode="cover"] .pips {
+  height: 6px;
+  margin-top: 2px;
+}
+
+body[data-mode="cover"] .log-panel {
+  left: 24px;
+  bottom: 150px;
+  width: 568px;
+  height: 140px;
+  padding: 10px 14px;
+}
+
+body[data-mode="cover"] .log-line {
+  font-size: 25px;
+  line-height: 1.12;
+}
+
+body[data-mode="cover"] .log-list {
+  gap: 4px;
+}
+
+body[data-mode="cover"] .site-card {
+  left: 604px;
+  right: 24px;
+  bottom: 150px;
+  top: auto;
+  width: auto;
+  height: 190px;
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    "head actions"
+    "stats stats";
+  column-gap: 16px;
+  row-gap: 8px;
+}
+
+body[data-mode="cover"] .site-head {
+  grid-area: head;
+  align-self: center;
+}
+
+body[data-mode="cover"] .site-name {
+  font-size: 46px;
+}
+
+body[data-mode="cover"] .site-actions {
+  grid-area: actions;
+  margin: 0;
+  align-self: center;
+}
+
+body[data-mode="cover"] .jump-btn {
+  height: 48px;
+  font-size: 30px;
+}
+
+body[data-mode="cover"] .site-stats {
+  grid-area: stats;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 2px 18px;
+  margin-top: 0;
+}
+
+body[data-mode="cover"] .stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+body[data-mode="cover"] .stat-label {
+  font-size: 19px;
+  letter-spacing: 0.4px;
+}
+
+body[data-mode="cover"] .stat-value {
+  justify-self: start;
+  font-size: 31px;
+  text-align: left;
+}
+
+body[data-mode="cover"] .signal-value {
+  font-size: 38px;
+}
+
+body[data-mode="cover"] .card-hint,
+body[data-mode="cover"] .card-deadline {
+  display: none;
+}
+
+body[data-mode="cover"] .footer-strip {
+  height: 48px;
+  font-size: 28px;
 }
 
 .hidden {

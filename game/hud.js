@@ -2,7 +2,7 @@ import { DAY_LIMIT, DAY_MINUTES, RELICS_TO_WIN } from "./config.js";
 import { SITES, GATE, HAVEN, HAZARDS, jumpCost } from "./sites.js";
 import { UPGRADES, upgradeTotal } from "./upgrades.js";
 import { scanHours } from "./scan.js";
-import { findsAt } from "./discoveries.js";
+import { findsAt, DISCOVERIES } from "./discoveries.js";
 
 export function renderHud() {
   const state = current;
@@ -16,6 +16,7 @@ export function renderHud() {
   renderTitle(state);
   renderGate(state);
   renderToast(state);
+  renderCover(state);
   renderIntent(state);
   document.body.dataset.mode = state.mode;
 }
@@ -143,21 +144,37 @@ function renderSiteCard(state) {
   const rewardData = findsAt(site.id).reduce((sum, find) => sum + find.data, 0);
 
   const risk = hazardCard(site);
+  const hazard = HAZARDS[site.hazard];
+  const hazardActive = Boolean(hazard && hazard.type !== "none");
+  const hazardUnit = hazard && hazard.type === "debris" ? "HULL" : hazard && hazard.type === "quake" ? "HOURS" : "FUEL";
+  const hazardSign = hazard && hazard.type === "quake" ? "+" : "−";
   const reward = rewardData ? `+${rewardData} DATA` : "—";
   const chance = signal === null ? "—" : `${signal}%`;
   const canScan = atSite && site.id !== "haven" && site.id !== "gate"
     && !(state.scanned || []).includes(site.id);
 
-  setText("siteCostLabel", canScan ? "SCAN COST" : "COST");
-  setText("siteJump", canScan ? `${scanTime}H` : `${cost.fuel}F · ${cost.hours}H`);
+  if (state.mode === "cover") {
+    setText("siteCostLabel", "COST");
+    setText("siteJump", `${cost.fuel} FUEL · ${cost.hours} HOURS`);
+    setText("siteHazardLabel", "ON SCAN RISK");
+    setText("siteHazard", hazardActive ? `${hazard.label} ${hazardSign}${hazard.amount} ${hazardUnit}` : "CLEAR SCAN");
+  } else if (state.mode === "scan") {
+    setText("siteCostLabel", "SCAN COST");
+    setText("siteJump", `${scanTime} HOURS`);
+    setText("siteHazardLabel", hazardActive ? hazard.label : "RISK");
+    setText("siteHazard", hazardActive ? `ON SCAN ${hazardSign}${hazard.amount} ${hazardUnit}` : "CLEAR");
+  } else {
+    setText("siteCostLabel", canScan ? "SCAN COST" : "COST");
+    setText("siteJump", canScan ? `${scanTime}H` : `${cost.fuel}F · ${cost.hours}H`);
+    setText("siteHazardLabel", risk.label);
+    setText("siteHazard", risk.value);
+  }
   setText("siteData", rewardData ? `+${rewardData}` : "—");
-  setText("siteHazardLabel", risk.label);
-  setText("siteHazard", risk.value);
   setText("siteSignalLabel", "RELIC CHANCE");
   setText("siteSignal", chance);
 
   const hazardNode = el("siteHazard");
-  if (hazardNode) hazardNode.classList.toggle("penalty", risk.penalty);
+  if (hazardNode) hazardNode.classList.toggle("penalty", hazardActive);
 
   const signalNode = el("siteSignal");
   if (signalNode) {
@@ -166,8 +183,14 @@ function renderSiteCard(state) {
 
   const hint = el("cardHint");
   if (hint) {
-    const spend = canScan ? `SCAN ${scanTime}H` : `${cost.fuel}F·${cost.hours}H`;
-    hint.textContent = `${spend} → ${reward}·${chance}·${risk.penalty ? risk.value : "CLEAR"}`;
+    if (state.mode === "cover") {
+      hint.textContent = "";
+    } else if (state.mode === "scan") {
+      hint.textContent = `SCAN ${scanTime}H → ${reward}`;
+    } else {
+      const spend = canScan ? `SCAN ${scanTime}H` : `${cost.fuel}F·${cost.hours}H`;
+      hint.textContent = `${spend} → ${reward}·${chance}·${risk.penalty ? risk.value : "CLEAR"}`;
+    }
   }
 
   const deadline = el("cardDeadline");
@@ -356,6 +379,19 @@ function renderToast(state) {
   toast.className = `toast ${state.toast ? state.toast.tone : ""}`;
   toast.classList.toggle("hidden", !show);
   if (show) toast.textContent = state.toast.message;
+}
+
+function renderCover(state) {
+  const line = el("coverContent");
+  if (line) {
+    line.textContent = `${SITES.length} WORLDS / ${DISCOVERIES.length} DISCOVERIES / ${RELICS_TO_WIN} RELICS / ONE GATE`;
+  }
+  const toast = el("coverToast");
+  if (!toast) return;
+  const model = state.coverDiscovery;
+  const show = state.mode === "cover" && Boolean(model);
+  toast.classList.toggle("hidden", !show);
+  if (show) toast.textContent = `${model.label}: ${model.name} +${model.data} DATA`;
 }
 
 

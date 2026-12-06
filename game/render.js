@@ -19,6 +19,11 @@ export function drawSystem(ctx) {
     ctx.restore();
     return;
   }
+  if (state.mode === "cover") {
+    drawCoverScene(ctx, state);
+    ctx.restore();
+    return;
+  }
   drawBackground(ctx);
   drawStars(ctx, state.seed || 1);
   drawBackgroundPlanet(ctx);
@@ -808,51 +813,43 @@ function drawRange(ctx, state) {
 
 
 function drawSitePlate(ctx, site) {
-  if (site.id !== "veyra" && site.id !== "orun" && site.id !== "sable") return null;
+  const spots = {
+    veyra: { x: 294, y: 236 },
+    sable: { x: 430, y: 325 },
+    orun: { x: 794, y: 96 },
+  };
+  const spot = spots[site.id];
+  if (!spot) return null;
   const cost = jumpCost(site);
-  const finds = findsAt(site.id);
-  const reward = finds.reduce((sum, find) => sum + find.data, 0);
-  const gain = `${cost.fuel}F·${cost.hours}H → +${reward}D${site.relic ? ` · ${site.signal}%R` : ""}`;
   const hazard = HAZARDS[site.hazard];
-  const risk = !hazard || hazard.type === "none"
-    ? "CLEAR APPROACH"
-    : `${hazard.label.replace("METEOR ", "").replace("ION ", "")} ${hazard.type === "quake" ? "+" : "−"}${hazard.amount}${hazard.type === "debris" ? "H" : hazard.type === "quake" ? "HRS" : "F"}`;
-  const size = 25;
-  const small = 18;
+  const hazardActive = Boolean(hazard && hazard.type !== "none");
+  const unit = hazard && hazard.type === "debris" ? "HULL" : hazard && hazard.type === "quake" ? "HOURS" : "FUEL";
+  const sign = hazard && hazard.type === "quake" ? "+" : "−";
+  const price = `${cost.fuel} FUEL · ${cost.hours} HOURS`;
+  const risk = hazardActive ? `ON SCAN: ${hazard.label} ${sign}${hazard.amount} ${unit}` : "CLEAR SCAN";
+  const nameSize = 26;
+  const infoSize = 18;
   const pad = 8;
   ctx.save();
-  ctx.font = `700 ${size}px ${FONT_COND}`;
+  ctx.font = `800 ${nameSize}px ${FONT_COND}`;
   const nameW = ctx.measureText(site.name).width;
-  ctx.font = `700 ${small}px ${FONT_COND}`;
-  const gainW = ctx.measureText(gain).width;
+  ctx.font = `700 ${infoSize}px ${FONT_COND}`;
+  const priceW = ctx.measureText(price).width;
   const riskW = ctx.measureText(risk).width;
-  const width = Math.max(nameW, gainW, riskW) + pad * 2;
-  const height = pad * 2 + size + 4 + small * 2 + 4;
-  let x;
-  let y;
-  if (site.id === "orun") {
-    x = site.x - width / 2 - 10;
-    y = site.y - site.radius - 16 - height;
-  } else if (site.id === "veyra") {
-    x = site.x + site.radius + 16;
-    y = 320;
-  } else {
-    x = 600;
-    y = 500;
-  }
+  const width = Math.max(nameW, priceW, riskW) + pad * 2;
+  const height = pad * 2 + nameSize + 3 + infoSize + 2 + infoSize;
+  const x = spot.x;
+  const y = spot.y;
 
-  const anchor = site.id === "orun"
-    ? { x: site.x, y: y + height }
-    : site.id === "veyra"
-      ? { x, y: y + height / 2 }
-      : { x: x + width - 12, y };
-  const target = site.id === "orun"
-    ? { x: site.x, y: site.y - site.radius - 5 }
-    : site.id === "veyra"
-      ? { x: site.x - site.radius - 5, y: site.y }
-      : { x: site.x + site.radius - 2, y: site.y - 8 };
-  ctx.save();
-  ctx.strokeStyle = "rgba(255,179,71,0.62)";
+  const anchor = site.id === "veyra"
+    ? { x: x + width, y: y + height / 2 }
+    : site.id === "sable"
+      ? { x: x + width - 20, y: y + height }
+      : { x: x + width / 2, y: y + height };
+  const target = site.id === "veyra"
+    ? { x: site.x - site.radius - 4, y: site.y }
+    : { x: site.x, y: site.y - site.radius - 4 };
+  ctx.strokeStyle = "rgba(255,179,71,0.58)";
   ctx.lineWidth = 1.3;
   ctx.setLineDash([4, 5]);
   ctx.beginPath();
@@ -864,25 +861,24 @@ function drawSitePlate(ctx, site) {
   ctx.beginPath();
   ctx.arc(target.x, target.y, 3, 0, Math.PI * 2);
   ctx.fill();
-  ctx.restore();
 
-  ctx.fillStyle = "rgba(4,8,16,0.90)";
-  ctx.strokeStyle = "rgba(255,179,71,0.48)";
+  ctx.fillStyle = "rgba(4,8,16,0.92)";
+  ctx.strokeStyle = hazardActive ? "rgba(255,90,90,0.46)" : "rgba(255,179,71,0.46)";
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.roundRect(x, y, width, height, 4);
   ctx.fill();
   ctx.stroke();
-  ctx.textBaseline = "middle";
+  ctx.textBaseline = "top";
   ctx.textAlign = "left";
-  ctx.font = `700 ${size}px ${FONT_COND}`;
+  ctx.font = `800 ${nameSize}px ${FONT_COND}`;
   ctx.fillStyle = "#f2eee4";
-  ctx.fillText(site.name, x + pad, y + pad + size / 2);
-  ctx.font = `700 ${small}px ${FONT_COND}`;
+  ctx.fillText(site.name, x + pad, y + pad);
+  ctx.font = `700 ${infoSize}px ${FONT_COND}`;
   ctx.fillStyle = "#ffb347";
-  ctx.fillText(gain, x + pad, y + pad + size + 4 + small / 2);
-  ctx.fillStyle = hazard && hazard.type !== "none" ? "#ff5a5a" : "rgba(242,238,228,0.74)";
-  ctx.fillText(risk, x + pad, y + pad + size + 4 + small + 4 + small / 2);
+  ctx.fillText(price, x + pad, y + pad + nameSize + 3);
+  ctx.fillStyle = hazardActive ? "#ff5a5a" : "rgba(242,238,228,0.72)";
+  ctx.fillText(risk, x + pad, y + pad + nameSize + 3 + infoSize + 2);
   ctx.restore();
   return { x, y, w: width, h: height };
 }
@@ -947,7 +943,8 @@ function drawLabels(ctx, state) {
       continue;
     }
     const place = labelPlacement(site);
-    const box = drawLabel(ctx, labelText(state, site), place.x, place.y, labelColor(state, site), place.align);
+    const size = state.mode === "cover" && id === "gate" ? 24 : 28;
+    const box = drawLabel(ctx, labelText(state, site), place.x, place.y, labelColor(state, site), place.align, size);
     labelHits.push({ id, ...box });
   }
 }
@@ -1078,8 +1075,8 @@ function drawScanBeam(ctx, state) {
   };
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
-  ctx.strokeStyle = "rgba(111,242,255,0.18)";
-  ctx.lineWidth = 30;
+  ctx.strokeStyle = "rgba(111,242,255,0.20)";
+  ctx.lineWidth = 36;
   ctx.beginPath();
   ctx.moveTo(from.x, from.y);
   ctx.lineTo(tip.x, tip.y);
@@ -1090,17 +1087,17 @@ function drawScanBeam(ctx, state) {
   grad.addColorStop(0.82, "rgba(220,255,255,0.95)");
   grad.addColorStop(1, "rgba(255,255,255,0)");
   ctx.strokeStyle = grad;
-  ctx.lineWidth = 12;
+  ctx.lineWidth = 18;
   ctx.beginPath();
   ctx.moveTo(from.x, from.y);
   ctx.lineTo(tip.x, tip.y);
   ctx.stroke();
   const back = {
-    x: tip.x - (to.x - from.x) * 0.07,
-    y: tip.y - (to.y - from.y) * 0.07,
+    x: tip.x - (to.x - from.x) * 0.09,
+    y: tip.y - (to.y - from.y) * 0.09,
   };
-  ctx.strokeStyle = "rgba(235,255,255,0.55)";
-  ctx.lineWidth = 18;
+  ctx.strokeStyle = "rgba(235,255,255,0.62)";
+  ctx.lineWidth = 24;
   ctx.beginPath();
   ctx.moveTo(back.x, back.y);
   ctx.lineTo(tip.x, tip.y);
@@ -1133,21 +1130,21 @@ function drawScanScene(ctx, state) {
       drawBigPlanet(ctx, site, focus.x, focus.y, focus.radius);
     }
     ctx.save();
-    ctx.strokeStyle = "rgba(111,242,255,0.55)";
-    ctx.lineWidth = 2;
-    ctx.setLineDash([7, 9]);
-    ctx.lineDashOffset = -clock * 16;
-    ctx.beginPath();
-    ctx.arc(focus.x, focus.y, 46, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.strokeStyle = "rgba(111,242,255,0.80)";
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 4; i += 1) {
+      const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      ctx.beginPath();
+      ctx.arc(focus.x, focus.y, 50, a - 0.22, a + 0.22);
+      ctx.stroke();
+    }
     ctx.strokeStyle = "rgba(111,242,255,0.85)";
     ctx.lineWidth = 2;
     for (let i = 0; i < 4; i += 1) {
       const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
       ctx.beginPath();
-      ctx.moveTo(focus.x + Math.cos(a) * 54, focus.y + Math.sin(a) * 54);
-      ctx.lineTo(focus.x + Math.cos(a) * 70, focus.y + Math.sin(a) * 70);
+      ctx.moveTo(focus.x + Math.cos(a) * 58, focus.y + Math.sin(a) * 58);
+      ctx.lineTo(focus.x + Math.cos(a) * 72, focus.y + Math.sin(a) * 72);
       ctx.stroke();
     }
     ctx.restore();
@@ -1197,6 +1194,92 @@ function drawGateScene(ctx, state) {
   drawVignette(ctx);
   drawShipLayer(ctx, state);
   if (view) drawGateForeground(ctx, view);
+}
+
+function drawCoverScene(ctx, state) {
+  labelHits = [];
+  drawBackground(ctx);
+  drawStars(ctx, state.seed || 1);
+  drawCoverBody(ctx);
+  drawCoverRoute(ctx, state);
+  for (const id of ["veyra", "sable", "orun"]) {
+    const site = siteById(id);
+    if (site) drawSite(ctx, site, state);
+  }
+  drawGate(ctx, GATE, state);
+  drawCoverBeat(ctx, state);
+  drawVignette(ctx);
+  drawShipLayer(ctx, state);
+  drawLabels(ctx, state);
+}
+
+function drawCoverBody(ctx) {
+  drawBigPlanet(ctx, { palette: ["#b46a3f", "#2a1008", "#ffb347"] }, 1000, 300, 120);
+}
+
+function drawCoverRoute(ctx, state) {
+  const ship = state.ship;
+  const sable = siteById("sable");
+  const orun = siteById("orun");
+  if (!ship || !sable || !orun) return;
+  const segments = [
+    { from: ship, to: sable, control: { x: 560, y: 500 }, color: "#ffb347", alpha: 0.82, width: 2.6, dash: [9, 8] },
+    { from: sable, to: orun, control: { x: 735, y: 360 }, color: "#ffb347", alpha: 0.82, width: 2.6, dash: [9, 8] },
+    { from: orun, to: GATE, control: { x: 980, y: 300 }, color: "#6ff2ff", alpha: 0.85, width: 2.8, dash: [5, 9] },
+  ];
+  for (const segment of segments) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(2,4,10,0.64)";
+    ctx.lineWidth = segment.width + 4;
+    ctx.beginPath();
+    ctx.moveTo(segment.from.x, segment.from.y);
+    ctx.quadraticCurveTo(segment.control.x, segment.control.y, segment.to.x, segment.to.y);
+    ctx.stroke();
+    ctx.restore();
+    drawRoute(ctx, segment.from, segment.to, segment.control, segment.color, segment.width, segment.alpha, segment.dash);
+  }
+  for (const site of [sable, orun]) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,179,71,0.68)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(site.x, site.y, site.radius + 7, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawCoverBeat(ctx, state) {
+  const site = siteById("orun");
+  if (!site) return;
+  const glow = ctx.createRadialGradient(site.x, site.y, site.radius, site.x, site.y, site.radius + 30);
+  glow.addColorStop(0, "rgba(111,242,255,0.22)");
+  glow.addColorStop(1, "rgba(111,242,255,0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(site.x, site.y, site.radius + 30, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(site.x, site.y);
+  ctx.rotate(clock * 0.8);
+  ctx.strokeStyle = "rgba(111,242,255,0.86)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(0, 0, site.radius + 14, -0.55, 0.55);
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(111,242,255,0.26)";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.arc(0, 0, site.radius + 14, 0.55, Math.PI * 1.4);
+  ctx.stroke();
+  ctx.restore();
+
+  for (let i = 0; i < 3; i += 1) {
+    const h = 6 + i * 5;
+    ctx.fillStyle = `rgba(111,242,255,${0.48 + i * 0.16})`;
+    ctx.fillRect(site.x + 24 + i * 7, site.y + 18 - h, 4, h);
+  }
 }
 
 function drawChartedRing(ctx, site, state) {
