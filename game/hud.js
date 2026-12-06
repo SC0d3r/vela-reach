@@ -370,7 +370,7 @@ function renderGate(state) {
   if (!gate) return;
   setText("gateRelics", `${state.relics}/6 RELICS`);
   setText("gateFinds", `${state.discoveries}/24 FINDS`);
-  setText("gateDeadline", "GATE CLOSES IN 4:00");
+  setText("gateDeadline", "GATE CLOSES IN 4 HOURS");
   const day = dayParts(state.minutes);
   setText("gateDay", `DAY ${day.day} / ${DAY_LIMIT}`);
   setText("gateFuel", `FUEL ${Math.round(state.fuel)} / ${state.maxFuel || 100}`);
