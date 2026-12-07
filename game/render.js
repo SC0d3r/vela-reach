@@ -592,10 +592,10 @@ function drawGate(ctx, gate, state, view = null, showSlots = true) {
   // Aperture: an open portal, not tinted glass. The centre stays see-through
   // (stars read through it) and darkens only toward the inner wall.
   const core = ctx.createRadialGradient(x, y, r * 0.04, x, y, r * 0.98);
-  core.addColorStop(0, "rgba(126,222,255,0.10)");
-  core.addColorStop(0.5, "rgba(8,16,30,0.16)");
-  core.addColorStop(0.84, "rgba(4,8,16,0.60)");
-  core.addColorStop(1, "rgba(2,4,10,0.88)");
+  core.addColorStop(0, "rgba(3,6,12,0.30)");
+  core.addColorStop(0.5, "rgba(3,6,12,0.42)");
+  core.addColorStop(0.84, "rgba(3,7,14,0.66)");
+  core.addColorStop(1, "rgba(2,4,10,0.90)");
   ctx.fillStyle = core;
   ctx.beginPath();
   ctx.arc(x, y, r - 5 * k, 0, Math.PI * 2);
@@ -624,8 +624,13 @@ function drawGate(ctx, gate, state, view = null, showSlots = true) {
       const sx = x + Math.cos(a) * d;
       const sy = y + Math.sin(a) * d;
       const big = i % 7 === 0;
-      ctx.fillStyle = `rgba(238,248,255,${0.35 + (i % 4) * 0.12})`;
-      ctx.fillRect(sx, sy, big ? 2.4 : 1.2, big ? 2.4 : 1.2);
+      ctx.fillStyle = `rgba(238,248,255,${0.45 + (i % 4) * 0.12})`;
+      ctx.fillRect(sx, sy, big ? 2.6 : 1.4, big ? 2.6 : 1.4);
+      if (big) {
+        ctx.fillStyle = "rgba(220,244,255,0.35)";
+        ctx.fillRect(sx - 3.7, sy + 0.9, 10, 0.9);
+        ctx.fillRect(sx + 0.9, sy - 3.7, 0.9, 10);
+      }
     }
     const lip = ctx.createRadialGradient(x, y, r * 0.72, x, y, r - 2 * k);
     lip.addColorStop(0, "rgba(0,0,0,0)");
@@ -1271,11 +1276,34 @@ function drawScanBeam(ctx, state) {
   ctx.beginPath();
   ctx.arc(tip.x, tip.y, 4 * pulse, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = `rgba(111,242,255,${0.16 + (1 - t) * 0.38})`;
+  // Impact bloom: the far end needs a light source or the beam reads as a rod.
+  const bloom = ctx.createRadialGradient(to.x, to.y, 0, to.x, to.y, 30);
+  bloom.addColorStop(0, "rgba(255,255,255,0.55)");
+  bloom.addColorStop(0.35, "rgba(160,245,255,0.22)");
+  bloom.addColorStop(1, "rgba(120,235,255,0)");
+  ctx.fillStyle = bloom;
+  ctx.beginPath();
+  ctx.arc(to.x, to.y, 30, 0, Math.PI * 2);
+  ctx.fill();
+  // Surface reaction: an expanding ring pulse.
+  const ph = (clock * 0.9) % 1;
+  ctx.strokeStyle = `rgba(120,240,255,${0.5 * (1 - ph)})`;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(to.x, to.y, 10 + t * 34, 0, Math.PI * 2);
+  ctx.arc(to.x, to.y, 8 + ph * 22, 0, Math.PI * 2);
   ctx.stroke();
+  // A few sparks kicked off the impact point.
+  for (let i = 0; i < 5; i += 1) {
+    const a = i * 1.256 + 0.4;
+    const d = 10 + (i % 3) * 6 + 4 * Math.sin(clock * 3 + i);
+    const len = 4 + (i % 3) * 3;
+    ctx.strokeStyle = `rgba(210,250,255,${0.5 - (i % 3) * 0.12})`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(to.x + Math.cos(a) * d, to.y + Math.sin(a) * d);
+    ctx.lineTo(to.x + Math.cos(a) * (d + len), to.y + Math.sin(a) * (d + len));
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -1325,16 +1353,16 @@ function drawScanScene(ctx, state) {
     ctx.beginPath();
     ctx.arc(mx, my, 20, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.strokeStyle = "rgba(150,250,255,0.18)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(mx, my, 13, 0, Math.PI * 2);
-    ctx.stroke();
     ctx.strokeStyle = "rgba(198,255,255,0.55)";
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(mx, my, 47, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * 0.92);
     ctx.stroke();
+    const pa = -Math.PI / 2 + Math.PI * 2 * 0.92;
+    ctx.fillStyle = "rgba(198,255,255,0.9)";
+    ctx.beginPath();
+    ctx.arc(mx + Math.cos(pa) * 47, my + Math.sin(pa) * 47, 3, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = "rgba(4,10,16,0.72)";
     ctx.beginPath();
     ctx.arc(mx, my, 7.5, 0, Math.PI * 2);
