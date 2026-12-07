@@ -92,10 +92,10 @@ export class VelaReach {
       at: "haven",
       selected: "orun",
       log: [
-        { site: "DAY 9 · 18:40 · VEYRA II", text: "· BLOOM · +1 RELIC", tone: "relic" },
-        { site: "DAY 9 · 12:20 · SABLE", text: "· METEOR DEBRIS · −18 HULL", tone: "danger" },
+        { site: "DAY 9 · 18:40 · VEYRA II", text: "· BLOOM +1 RELIC", tone: "relic" },
+        { site: "DAY 9 · 12:20 · SABLE", text: "· METEOR −18 HULL", tone: "danger" },
       ],
-      ship: { x: 665, y: 500, angle: -0.55, scale: 0.44, thrust: 0.96, rcs: 0.8 },
+      ship: { x: 682, y: 478, angle: -0.55, scale: 0.5, thrust: 0.96, rcs: 0.8 },
       mapLabels: [],
       showRange: false,
     });

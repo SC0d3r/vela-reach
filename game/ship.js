@@ -13,7 +13,15 @@ export function drawShip(ctx) {
   ctx.restore();
 }
 
-let pose = { thrust: 0.75, time: 0, rcs: 1 };
+let pose = { thrust: 0.75, time: 0, rcs: 1, scale: 1 };
+
+// Contact-sheet scales (the cover ship is drawn at 0.5) shrink a 2 px outline
+// to half a pixel. Ink lines are widened in local units so they keep roughly
+// the same weight on screen at any scale.
+const ink = (base) => {
+  const s = pose.scale || 1;
+  return s < 0.9 ? Math.max(base, (base * 0.8) / s) : base;
+};
 
 export function setShipPose(next) {
   pose = { ...pose, ...next };
@@ -30,7 +38,7 @@ function plume(ctx) {
     const len = 132 * breathe * (0.8 + pose.thrust * 0.2);
     const end = -188 - len;
     const env = ctx.createLinearGradient(-188, 0, end, 0);
-    env.addColorStop(0, "rgba(127,216,232,0.42)");
+    env.addColorStop(0, "rgba(127,216,232,0.30)");
     env.addColorStop(0.5, "rgba(127,216,232,0.15)");
     env.addColorStop(1, "rgba(127,216,232,0)");
     ctx.fillStyle = env;
@@ -42,7 +50,7 @@ function plume(ctx) {
     ctx.closePath();
     ctx.fill();
     const body = ctx.createLinearGradient(-188, 0, end + len * 0.18, 0);
-    body.addColorStop(0, "rgba(191,238,252,0.72)");
+    body.addColorStop(0, "rgba(191,238,252,0.58)");
     body.addColorStop(0.55, "rgba(170,232,248,0.28)");
     body.addColorStop(1, "rgba(170,232,248,0)");
     ctx.fillStyle = body;
@@ -54,7 +62,7 @@ function plume(ctx) {
     ctx.closePath();
     ctx.fill();
     const core = ctx.createLinearGradient(-188, 0, end + len * 0.5, 0);
-    core.addColorStop(0, "rgba(246,254,255,0.95)");
+    core.addColorStop(0, "rgba(246,254,255,0.88)");
     core.addColorStop(0.6, "rgba(238,252,255,0.40)");
     core.addColorStop(1, "rgba(238,252,255,0)");
     ctx.fillStyle = core;
@@ -66,7 +74,7 @@ function plume(ctx) {
     ctx.closePath();
     ctx.fill();
     const bloom = ctx.createRadialGradient(-190, ny, 1, -190, ny, 20);
-    bloom.addColorStop(0, "rgba(244,253,255,0.60)");
+    bloom.addColorStop(0, "rgba(244,253,255,0.40)");
     bloom.addColorStop(0.45, "rgba(160,230,250,0.18)");
     bloom.addColorStop(1, "rgba(160,230,250,0)");
     ctx.fillStyle = bloom;
@@ -150,11 +158,11 @@ function wings(ctx) {
   for (const [path, side] of [[wing, -1], [wingLow, 1]]) {
     ctx.fillStyle = side < 0 ? "#5b6a80" : "#445268";
     ctx.strokeStyle = "#02040a";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = ink(2);
     ctx.fill(path);
     ctx.stroke(path);
     ctx.strokeStyle = side < 0 ? "#ffe9c4" : "rgba(255,233,196,0.34)";
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = ink(1.5);
     ctx.beginPath();
     ctx.moveTo(26, side * 24);
     ctx.lineTo(86, side * 62);
@@ -177,11 +185,11 @@ function fin(ctx) {
   finPath.closePath();
   ctx.fillStyle = "#4d5b70";
   ctx.strokeStyle = "#02040a";
-  ctx.lineWidth = 2;
+  ctx.lineWidth = ink(2);
   ctx.fill(finPath);
   ctx.stroke(finPath);
   ctx.strokeStyle = "#ffe9c4";
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = ink(1.5);
   ctx.beginPath();
   ctx.moveTo(-56, -54);
   ctx.lineTo(-88, -65);
@@ -195,7 +203,7 @@ function fin(ctx) {
   finLow.closePath();
   ctx.fillStyle = "#37445a";
   ctx.strokeStyle = "#02040a";
-  ctx.lineWidth = 2;
+  ctx.lineWidth = ink(2);
   ctx.fill(finLow);
   ctx.stroke(finLow);
 }
@@ -219,7 +227,7 @@ function hull(ctx) {
 
   ctx.fillStyle = "#9aa8bb";
   ctx.strokeStyle = "#02040a";
-  ctx.lineWidth = 2;
+  ctx.lineWidth = ink(2);
   ctx.lineJoin = "round";
   ctx.fill(body);
   ctx.stroke(body);
@@ -233,14 +241,14 @@ function hull(ctx) {
   ctx.restore();
 
   ctx.strokeStyle = "#ffe9c4";
-  ctx.lineWidth = 2;
+  ctx.lineWidth = ink(2);
   ctx.beginPath();
   ctx.moveTo(160, -2);
   ctx.bezierCurveTo(136, -9, 104, -16, 66, -21);
   ctx.stroke();
 
   ctx.strokeStyle = "#ffb347";
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = ink(1.5);
   ctx.beginPath();
   ctx.moveTo(148, -4);
   ctx.lineTo(92, -16);
@@ -253,13 +261,27 @@ function hull(ctx) {
   ctx.stroke();
 
   ctx.strokeStyle = "rgba(8,12,22,0.45)";
-  ctx.lineWidth = 1;
+  ctx.lineWidth = ink(1);
   for (const x of [44, -18, -82]) {
     ctx.beginPath();
     ctx.moveTo(x, -26);
     ctx.lineTo(x - 8, 26);
     ctx.stroke();
   }
+
+  // Nose running light. At contact-sheet scale this single warm point is what
+  // tells the eye which end of the wedge is the bow.
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  const nose = ctx.createRadialGradient(166, 0, 1, 166, 0, 24);
+  nose.addColorStop(0, "rgba(255,246,224,0.85)");
+  nose.addColorStop(0.35, "rgba(255,179,71,0.34)");
+  nose.addColorStop(1, "rgba(255,179,71,0)");
+  ctx.fillStyle = nose;
+  ctx.beginPath();
+  ctx.arc(166, 0, 24, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 }
 
 function cockpit(ctx) {
@@ -271,7 +293,7 @@ function cockpit(ctx) {
   glass.closePath();
   ctx.fillStyle = "#2f9fb4";
   ctx.strokeStyle = "#02040a";
-  ctx.lineWidth = 2;
+  ctx.lineWidth = ink(2);
   ctx.fill(glass);
   ctx.stroke(glass);
   ctx.fillStyle = "rgba(111,242,255,0.55)";
@@ -285,7 +307,7 @@ function engines(ctx) {
     const y = side * 21;
     ctx.fillStyle = "#26313f";
     ctx.strokeStyle = "#02040a";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = ink(2);
     ctx.beginPath();
     ctx.roundRect(-190, y - 10, 28, 20, 5);
     ctx.fill();

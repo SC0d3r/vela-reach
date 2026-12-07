@@ -1571,12 +1571,22 @@ body[data-mode="cover"] .title-plate {
   top: 112px;
   width: 600px;
   padding: 10px 18px 12px;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   display: grid;
   grid-template-columns: 250px minmax(0, 1fr);
   grid-template-rows: auto auto auto auto auto auto;
   column-gap: 16px;
   row-gap: 2px;
   align-content: start;
+}
+
+body[data-mode="cover"] .title-plate::before,
+body[data-mode="cover"] .title-plate::after {
+  display: none;
 }
 
 body[data-mode="cover"] .plate-rule {
@@ -1618,14 +1628,14 @@ body[data-mode="cover"] .stake.lose {
 body[data-mode="cover"] .content-line {
   grid-column: 1 / -1;
   grid-row: 5;
-  margin-top: 2px;
+  margin-top: 4px;
   font-family: var(--cond);
-  font-size: 20px;
-  line-height: 1;
+  font-size: 24px;
+  line-height: 1.04;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 0.1px;
   color: #6ff2ff;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 body[data-mode="cover"] .control-legend {
@@ -1643,11 +1653,11 @@ body[data-mode="cover"] .cover-toast {
 body[data-mode="cover"] .vitals {
   left: 24px;
   right: 24px;
-  top: 14px;
+  top: 12px;
   bottom: auto;
   width: auto;
-  height: 86px;
-  padding: 8px 18px;
+  height: 98px;
+  padding: 7px 18px;
   display: flex;
   align-items: stretch;
   gap: 14px;
@@ -1670,8 +1680,8 @@ body[data-mode="cover"] .vital-line {
 }
 
 body[data-mode="cover"] .vital-label {
-  font-size: 20px;
-  letter-spacing: 0.8px;
+  font-size: 24px;
+  letter-spacing: 0.6px;
 }
 
 body[data-mode="cover"] .vital-value {
@@ -1718,14 +1728,14 @@ body[data-mode="cover"] .pips {
 body[data-mode="cover"] .log-panel {
   left: 24px;
   bottom: 22px;
-  width: 664px;
-  height: 92px;
+  width: 716px;
+  height: 100px;
   padding: 11px 16px;
   background: rgba(6, 10, 20, 0.78);
 }
 
 body[data-mode="cover"] .log-line {
-  font-size: 23px;
+  font-size: 24px;
   line-height: 1.08;
 }
 
@@ -1764,8 +1774,12 @@ body[data-mode="cover"] .site-actions {
 }
 
 body[data-mode="cover"] .jump-btn {
-  height: 46px;
-  font-size: 30px;
+  height: 40px;
+  font-size: 26px;
+  letter-spacing: 3px;
+  box-shadow:
+    0 0 16px rgba(255, 179, 71, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
 }
 
 body[data-mode="cover"] #coverJumpGain {
@@ -1815,38 +1829,7 @@ body[data-mode="cover"] .cover-branches {
   grid-area: key;
   padding-right: 10px;
   font-family: var(--cond);
-  font-size: 22px;
-  line-height: 1;
-  font-weight: 800;
-  letter-spacing: 0.6px;
-  color: #ffb347;
-  white-space: nowrap;
-}
-
-.branch-key b {
-  display: inline-block;
-  min-width: 22px;
-  margin-left: 7px;
-  padding: 2px 5px 3px;
-  border: 1px solid rgba(242, 238, 228, 0.55);
-  border-radius: 4px;
-  background: rgba(242, 238, 228, 0.10);
-  font-size: 18px;
-  line-height: 1;
-  text-align: center;
-  color: #f2eee4;
-}
-
-.branch-cost {
-  grid-area: cost;
-  justify-selfpadding-top: 0;
-}
-
-.branch-key {
-  grid-area: key;
-  padding-right: 10px;
-  font-family: var(--cond);
-  font-size: 22px;
+  font-size: 24px;
   line-height: 1;
   font-weight: 800;
   letter-spacing: 0.6px;
@@ -1872,7 +1855,7 @@ body[data-mode="cover"] .cover-branches {
   grid-area: cost;
   justify-self: end;
   font-family: var(--cond);
-  font-size: 25px;
+  font-size: 26px;
   line-height: 1;
   font-weight: 800;
   letter-spacing: 0.2px;
@@ -1885,7 +1868,7 @@ body[data-mode="cover"] .cover-branches {
   grid-column: 1 / -1;
   margin-top: 4px;
   font-family: var(--cond);
-  font-size: 21px;
+  font-size: 23px;
   line-height: 1.06;
   font-weight: 700;
   letter-spacing: 0.1px;
@@ -1899,7 +1882,7 @@ body[data-mode="cover"] .cover-branches {
 .card-fuel {
   margin-top: 2px;
   font-family: var(--cond);
-  font-size: 21px;
+  font-size: 23px;
   line-height: 1.05;
   font-weight: 700;
   letter-spacing: 0.1px;
