@@ -1511,7 +1511,7 @@ body[data-mode="scan"] .log-line {
   font-size: 26px;
 }
 
-body[data-mode="scan"] .log-line:nth-child(2) {
+body[data-mode="scan"] .log-line:not(:last-child) {
   display: none;
 }
 
