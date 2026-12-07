@@ -518,40 +518,37 @@ function drawGate(ctx, gate, state, view = null, showSlots = true) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(clock * 0.06);
-    ctx.strokeStyle = "rgba(255,179,71,0.18)";
-    ctx.lineWidth = 2 * k;
-    ctx.setLineDash([26 * k, 30 * k]);
+    ctx.strokeStyle = "rgba(255,179,71,0.14)";
+    ctx.lineWidth = 1.6 * k;
+    ctx.setLineDash([34 * k, 40 * k]);
     ctx.beginPath();
-    ctx.arc(0, 0, r + 26 * k, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.restore();
-
-    ctx.save();
-    ctx.strokeStyle = "rgba(111,242,255,0.16)";
-    ctx.lineWidth = 1.5 * k;
-    ctx.setLineDash([2 * k, 12 * k]);
-    ctx.lineDashOffset = clock * 18 * k;
-    ctx.beginPath();
-    ctx.arc(x, y, r - 18 * k, 0, Math.PI * 2);
+    ctx.arc(0, 0, r + 24 * k, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
   }
 
-
+  // The near half of the ring is closer to the eye: it is thicker and holds
+  // its light, while the far half thins and dims. A single uniform stroke
+  // reads as a flat emblem pasted on the sky.
   const torus = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
   torus.addColorStop(0, "#ffe9c4");
   torus.addColorStop(0.48, "#ffb347");
   torus.addColorStop(1, "#b85f12");
-  ctx.strokeStyle = torus;
-  ctx.lineWidth = 7 * Math.max(1, r / 120);
-  ctx.shadowColor = "rgba(255,179,71,0.45)";
-  ctx.shadowBlur = 18;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.shadowBlur = 0;
+  const band = (a0, a1, width, alpha) => {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = torus;
+    ctx.lineWidth = width;
+    ctx.shadowColor = "rgba(255,179,71,0.45)";
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.arc(x, y, r, a0, a1);
+    ctx.stroke();
+    ctx.restore();
+  };
+  band(Math.PI, Math.PI * 2, 5.6 * Math.max(1, r / 120), 0.86);
+  band(0, Math.PI, 8.6 * Math.max(1, r / 120), 1);
 
   for (let i = 0; i < 6; i += 1) {
     if (!showSlots) break;
@@ -559,11 +556,17 @@ function drawGate(ctx, gate, state, view = null, showSlots = true) {
     const sx = x + Math.cos(angle) * r;
     const sy = y + Math.sin(angle) * r;
     const on = i < lit;
-    const w = 13 * k;
-    const h = 18 * k;
+    // Pads on the near (lower) arc face the viewer and sit larger; the far
+    // ones shrink and dim. sin(angle) is -1 at the top and +1 at the bottom.
+    const depth = (Math.sin(angle) + 1) / 2;
+    const ps = 0.80 + 0.34 * depth;
+    const w = 13 * k * ps;
+    const h = 18 * k * ps;
     ctx.save();
     ctx.translate(sx, sy);
     ctx.rotate(angle);
+    if (!view || depth > 0.5) ctx.globalAlpha = 1;
+    else ctx.globalAlpha = 0.82;
     ctx.fillStyle = "rgba(3,6,12,0.95)";
     ctx.beginPath();
     ctx.roundRect(-w / 2 - 4 * k, -h / 2 - 4 * k, w + 8 * k, h + 8 * k, 4 * k);
@@ -632,6 +635,68 @@ function drawGate(ctx, gate, state, view = null, showSlots = true) {
         ctx.fillRect(sx + 0.9, sy - 3.7, 0.9, 10);
       }
     }
+
+    // The gate opens onto a world. Without it the aperture is a dead hole in
+    // the middle of the frame; with a lit limb and receding rings it reads as
+    // a destination you are about to fly into.
+    const rings = [
+      { rr: 0.82, w: 1.2, a: 0.09 },
+      { rr: 0.66, w: 1.4, a: 0.13 },
+      { rr: 0.50, w: 1.7, a: 0.19 },
+      { rr: 0.36, w: 2.1, a: 0.27 },
+    ];
+    for (const ring of rings) {
+      ctx.strokeStyle = `rgba(168,236,255,${ring.a})`;
+      ctx.lineWidth = ring.w * k;
+      ctx.beginPath();
+      ctx.arc(x, y - r * 0.03, r * ring.rr, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    const limbR = r * 1.16;
+    const limbX = x + r * 0.05;
+    const limbY = y + r * 1.62;
+    // Cool atmosphere hugging the limb before the body is laid in.
+    ctx.save();
+    ctx.strokeStyle = "rgba(132,228,255,0.32)";
+    ctx.lineWidth = 5 * k;
+    ctx.shadowColor = "rgba(132,228,255,0.55)";
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.arc(limbX, limbY, limbR + 2.5 * k, Math.PI * 1.10, Math.PI * 1.90);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(limbX, limbY, limbR, 0, Math.PI * 2);
+    ctx.clip();
+    const dusk = ctx.createLinearGradient(0, limbY - limbR, 0, limbY - limbR + r * 0.78);
+    dusk.addColorStop(0, "#e8ac74");
+    dusk.addColorStop(0.16, "#b26a3d");
+    dusk.addColorStop(0.52, "#4a2010");
+    dusk.addColorStop(1, "#120705");
+    ctx.fillStyle = dusk;
+    ctx.fillRect(limbX - limbR, limbY - limbR, limbR * 2, limbR * 1.2);
+    // Two slow cloud bands, kept wide and faint so they survive the downscale.
+    for (let i = 0; i < 3; i += 1) {
+      const yy = limbY - limbR + r * (0.13 + i * 0.10);
+      ctx.strokeStyle = `rgba(255,226,194,${0.13 - i * 0.03})`;
+      ctx.lineWidth = (4.2 - i) * k;
+      ctx.beginPath();
+      ctx.ellipse(limbX, yy, limbR * 0.96, r * 0.10, 0, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.stroke();
+    }
+    // Sunlit rim: the same warm key the torus and the cover planet use.
+    ctx.strokeStyle = "rgba(255,228,184,0.94)";
+    ctx.lineWidth = 2.8 * k;
+    ctx.shadowColor = "rgba(255,196,120,0.85)";
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(limbX, limbY, limbR - 1.6 * k, Math.PI * 1.10, Math.PI * 1.90);
+    ctx.stroke();
+    ctx.restore();
+
     const lip = ctx.createRadialGradient(x, y, r * 0.72, x, y, r - 2 * k);
     lip.addColorStop(0, "rgba(0,0,0,0)");
     lip.addColorStop(1, "rgba(0,0,0,0.62)");
