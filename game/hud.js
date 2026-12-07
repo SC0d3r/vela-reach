@@ -8,6 +8,7 @@ export function renderHud() {
   const state = current;
   if (!state) return;
   renderVitals(state);
+  renderRail(state);
   renderLog(state);
   renderSiteCard(state);
   renderUpgrades(state);
@@ -82,6 +83,8 @@ function renderVitals(state) {
   setText("daysLeftValue", `${left} DAY${left === 1 ? "" : "S"} LEFT`);
   setBar("fuelBar", state.fuel / maxFuel);
   setBar("hullBar", state.hull / maxHull);
+  const fuelVital = el("fuelValue")?.closest(".vital");
+  if (fuelVital) fuelVital.classList.toggle("low", state.fuel / maxFuel < 0.3);
 
   const pips = el("relicPips");
   if (pips) {
@@ -96,6 +99,23 @@ function renderVitals(state) {
     const total = (DAY_LIMIT - 1) * DAY_MINUTES;
     dayBar.style.width = `${Math.max(0, Math.min(1, state.minutes / total)) * 100}%`;
   }
+}
+
+function renderRail(state) {
+  const count = el("railCount");
+  const nodes = el("railNodes");
+  if (!nodes) return;
+  const total = SITES.length;
+  const visited = (state.visited || []).filter((id) => SITES.some((site) => site.id === id));
+  if (count) count.textContent = `${visited.length}/${total}`;
+  if (nodes.children.length !== total) {
+    nodes.replaceChildren();
+    for (let i = 0; i < total; i += 1) nodes.append(document.createElement("i"));
+  }
+  Array.from(nodes.children).forEach((node, index) => {
+    node.classList.toggle("lit", index < visited.length);
+    node.classList.toggle("current", index === visited.length - 1);
+  });
 }
 
 function renderLog(state) {
@@ -168,7 +188,16 @@ function renderSiteCard(state) {
     const scanFuel = hazardActive && hazardUnit === "FUEL"
       ? Math.max(0, afterJump - hazard.amount)
       : afterJump;
-    setText("coverFuel", `AFTER JUMP ${afterJump} · SCAN ${scanFuel} · GATE ${GATE.fuel}`);
+    const fuelLine = el("coverFuel");
+    if (fuelLine) {
+      const short = Math.max(0, GATE.fuel - scanFuel);
+      fuelLine.innerHTML = `AFTER SCAN <b>${scanFuel}</b> FUEL · GATE <b>${GATE.fuel}</b> · <b class="short">${short} SHORT</b>`;
+    }
+    const remedyLine = el("coverRemedy");
+    if (remedyLine) {
+      const spare = scanFuel + 30 - GATE.fuel;
+      remedyLine.innerHTML = `CINDER DETOUR · SCOOP <b>+30</b> · <b>${spare} SPARE</b>`;
+    }
   } else if (state.mode === "scan") {
     setText("siteCostLabel", "SCAN COST");
     setText("siteJump", `${scanTime} HOURS`);
@@ -262,7 +291,7 @@ function renderUpgrades(state) {
   list.replaceChildren();
 
   if (state.gateMode) {
-    UPGRADES.slice(0, 3).forEach((upgrade, index) => {
+    [UPGRADES[0], UPGRADES[1], UPGRADES[2], UPGRADES[4]].forEach((upgrade, index) => {
       const owned = Boolean(state.upgrades[upgrade.id]);
       const row = document.createElement("div");
       row.className = `upgrade-row gate-row ${owned ? "owned" : "available"}`;
@@ -322,6 +351,49 @@ function renderDiscovery(state) {
   setText("discCarried", model.carried || "");
   setText("discData", model.dataLine || "");
   setText("discNext", model.next || "");
+  drawRelicGlyph(el("discGlyph"), model);
+}
+
+function drawRelicGlyph(canvas, model) {
+  if (!canvas) return;
+  canvas.classList.toggle("hidden", !model || !model.isRelic);
+  if (!model || !model.isRelic) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.clearRect(0, 0, 120, 120);
+  ctx.save();
+  ctx.translate(60, 60);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(111,242,255,0.95)";
+  ctx.fillStyle = "rgba(6,16,28,0.9)";
+  const hex = (cx, cy, radius) => {
+    ctx.beginPath();
+    for (let i = 0; i < 6; i += 1) {
+      const angle = Math.PI / 6 + (i * Math.PI) / 3;
+      const x = cx + Math.cos(angle) * radius;
+      const y = cy + Math.sin(angle) * radius;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  };
+  hex(0, 0, 26);
+  ctx.fillStyle = "rgba(255,179,71,0.92)";
+  ctx.beginPath();
+  ctx.moveTo(0, -12);
+  ctx.lineTo(12, 0);
+  ctx.lineTo(0, 12);
+  ctx.lineTo(-12, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "rgba(6,16,28,0.9)";
+  for (let i = 0; i < 6; i += 1) {
+    const angle = -Math.PI / 2 + (i * Math.PI) / 3;
+    hex(Math.cos(angle) * 40, Math.sin(angle) * 40, 8);
+  }
+  ctx.restore();
 }
 
 function renderEnd(state) {
@@ -401,7 +473,7 @@ function renderToast(state) {
 function renderCover(state) {
   const line = el("coverContent");
   if (line) {
-    line.textContent = `${SITES.length} WORLDS · ${RELICS_TO_WIN} RELICS · ONE GATE`;
+    line.innerHTML = `${SITES.length} WORLDS · ${DISCOVERIES.length} FINDS · ${UPGRADES.length} REFITS<br>RAISE ${RELICS_TO_WIN} RELICS · GATE BY DAY ${DAY_LIMIT}`;
   }
   const toast = el("coverToast");
   if (!toast) return;

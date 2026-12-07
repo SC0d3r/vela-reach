@@ -514,20 +514,6 @@ function drawGate(ctx, gate, state, view = null, showSlots = true) {
   ctx.setLineDash([]);
   ctx.restore();
 
-  if (view) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(clock * 0.06);
-    ctx.strokeStyle = "rgba(255,179,71,0.14)";
-    ctx.lineWidth = 1.6 * k;
-    ctx.setLineDash([34 * k, 40 * k]);
-    ctx.beginPath();
-    ctx.arc(0, 0, r + 24 * k, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.restore();
-  }
-
   // The near half of the ring is closer to the eye: it is thicker and holds
   // its light, while the far half thins and dims. A single uniform stroke
   // reads as a flat emblem pasted on the sky.
@@ -621,12 +607,12 @@ function drawGate(ctx, gate, state, view = null, showSlots = true) {
     ctx.fillStyle = far;
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
     ctx.globalCompositeOperation = "source-over";
-    for (let i = 0; i < 22; i += 1) {
+    for (let i = 0; i < 12; i += 1) {
       const a = i * 2.399963;
       const d = (0.10 + ((i * 37) % 100) / 100 * 0.78) * r;
       const sx = x + Math.cos(a) * d;
       const sy = y + Math.sin(a) * d;
-      const big = i % 7 === 0;
+      const big = i % 5 === 0;
       ctx.fillStyle = `rgba(238,248,255,${0.45 + (i % 4) * 0.12})`;
       ctx.fillRect(sx, sy, big ? 2.6 : 1.4, big ? 2.6 : 1.4);
       if (big) {
@@ -1175,8 +1161,6 @@ function drawBigPlanet(ctx, site, cx, cy, r) {
     // survive the contact-sheet downscale (the biggest is ~0.23 of the radius).
     const bigCraters = [
       { x: cx - r * 0.38, y: cy + r * 0.18, rr: r * 0.235, squash: 0.72, peak: true },
-      { x: cx - r * 0.72, y: cy - r * 0.20, rr: r * 0.155, squash: 0.64, peak: true },
-      { x: cx + r * 0.12, y: cy - r * 0.55, rr: r * 0.13, squash: 0.60, peak: false },
     ];
     for (const c of bigCraters) {
       const rx = c.rr;
@@ -1503,7 +1487,7 @@ function drawCoverScene(ctx, state) {
   drawBackground(ctx);
   drawStars(ctx, state.seed || 1);
   drawCoverBody(ctx);
-  drawGate(ctx, GATE, state, { x: 1110, y: 205, radius: 48 }, false);
+  drawGate(ctx, GATE, state, { x: 1085, y: 225, radius: 86, ignite: state.relics || 0 }, true);
   drawCoverRoute(ctx, state);
   drawCoverMarkers(ctx, state);
   drawCoverBeat(ctx, state);
@@ -1564,8 +1548,8 @@ function drawCoverBody(ctx) {
 function drawCoverRoute(ctx, state) {
   const ship = state.ship;
   if (!ship) return;
-  const gate = { x: 1110, y: 205 };
-  const control = { x: 880, y: 150 };
+  const gate = { x: 1085, y: 225 };
+  const control = { x: 860, y: 110 };
   // Tail derived from the ship's own transform so the corridor starts on the
   // nozzle at any heading.
   const ca = Math.cos(ship.angle || 0);
@@ -1580,7 +1564,7 @@ function drawCoverRoute(ctx, state) {
   const ulen = Math.hypot(ux, uy) || 1;
   ux /= ulen;
   uy /= ulen;
-  const end = { x: gate.x - ux * 64, y: gate.y - uy * 64 };
+  const end = { x: gate.x - ux * 18, y: gate.y - uy * 18 };
 
   const grad = ctx.createLinearGradient(from.x, from.y, end.x, end.y);
   grad.addColorStop(0, "#ffb347");
@@ -1589,15 +1573,15 @@ function drawCoverRoute(ctx, state) {
 
   ctx.save();
   // Dark backing keeps the corridor readable where it crosses the rust body.
-  ctx.strokeStyle = "rgba(2,4,10,0.72)";
-  ctx.lineWidth = 9;
+  ctx.strokeStyle = "rgba(2,4,10,0.78)";
+  ctx.lineWidth = 11;
   ctx.lineCap = "round";
   ctx.beginPath();
   ctx.moveTo(from.x, from.y);
   ctx.quadraticCurveTo(control.x, control.y, end.x, end.y);
   ctx.stroke();
   ctx.strokeStyle = grad;
-  ctx.lineWidth = 3.6;
+  ctx.lineWidth = 4.4;
   ctx.shadowColor = "rgba(111,242,255,0.60)";
   ctx.shadowBlur = 18;
   ctx.beginPath();
@@ -1606,25 +1590,19 @@ function drawCoverRoute(ctx, state) {
   ctx.stroke();
   ctx.restore();
 
-  // Arrowhead at the gate end, aligned to the curve tangent.
-  const px = -uy;
-  const py = ux;
-  const baseX = end.x - ux * 30;
-  const baseY = end.y - uy * 30;
+  // Origin ring on the ship's nozzle so the route starts somewhere.
   ctx.save();
-  ctx.fillStyle = "#6ff2ff";
-  ctx.strokeStyle = "rgba(3,8,14,0.9)";
-  ctx.lineWidth = 2.5;
-  ctx.shadowColor = "rgba(111,242,255,0.8)";
-  ctx.shadowBlur = 14;
+  ctx.strokeStyle = "rgba(255,179,71,0.85)";
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.moveTo(end.x, end.y);
-  ctx.lineTo(baseX + px * 16, baseY + py * 16);
-  ctx.lineTo(baseX - px * 16, baseY - py * 16);
-  ctx.closePath();
-  ctx.fill();
+  ctx.arc(from.x, from.y, 8, 0, Math.PI * 2);
   ctx.stroke();
+  ctx.fillStyle = "rgba(255,179,71,0.9)";
+  ctx.beginPath();
+  ctx.arc(from.x, from.y, 2.6, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
+
 }
 
 function drawCoverMarkers(ctx, state) {
@@ -1633,7 +1611,7 @@ function drawCoverMarkers(ctx, state) {
   if (veyra) drawSite(ctx, { ...veyra, x: 480, y: 380 }, state);
   if (sable) drawSite(ctx, { ...sable, x: 560, y: 540 }, state);
   drawLabel(ctx, "VEYRA II", 480, 422, "#fff4cc", "center", 20);
-  drawLabel(ctx, "SABLE REACH", 538, 552, "#fff4cc", "right", 20);
+  drawLabel(ctx, "SABLE REACH", 512, 506, "#fff4cc", "right", 20);
 }
 
 function drawCoverBeat(ctx, state) {
@@ -1651,21 +1629,31 @@ function drawCoverBeat(ctx, state) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(clock * 0.45);
-  ctx.strokeStyle = "rgba(111,242,255,0.86)";
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(111,242,255,0.38)";
+  ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(0, 0, r + 12, -0.32, 0.32);
   ctx.stroke();
-  ctx.strokeStyle = "rgba(111,242,255,0.24)";
-  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = "rgba(111,242,255,0.10)";
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.arc(0, 0, r + 12, 0.32, Math.PI * 1.5);
   ctx.stroke();
   ctx.restore();
 
-  drawLabel(ctx, "ORUN B", 700, 344, "#ffb347", "left", 46);
-  drawLabel(ctx, "RUST DESERT · RELIC 92%", 700, 382, "#f2eee4", "left", 24);
-  drawLabel(ctx, "VELA GATE", 1110, 142, "#6ff2ff", "center", 26);
+  ctx.save();
+  ctx.fillStyle = "rgba(4,8,16,0.72)";
+  ctx.strokeStyle = "rgba(255,179,71,0.22)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(644, 172, 320, 92, 8);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  drawLabel(ctx, "ORUN B", 658, 214, "#ffb347", "left", 46);
+  drawLabel(ctx, "RUST DESERT · RELIC 92%", 658, 250, "#f2eee4", "left", 22);
+  drawLabel(ctx, `GATE SLOTS ${state.relics || 0}/6`, 1085, 352, "#6ff2ff", "center", 30);
 }
 
 function drawChartedRing(ctx, site, state) {

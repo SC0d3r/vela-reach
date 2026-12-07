@@ -9,7 +9,13 @@
   <div class="plate-rule"></div>
   <div class="wordmark"><span>VELA</span><span>REACH</span></div>
   <div class="subtitle">SURVEY SHIP HALCYON</div>
-  <div class="content-line" id="coverContent">CHART 12 WORLDS · RAISE 6 RELICS · GATE BY DAY 18</div>
+  <div class="content-line" id="coverContent">12 WORLDS · 24 FINDS · 6 RELICS · 5 REFITS</div>
+</div>
+
+<div class="route-rail" id="routeRail">
+  <div class="rail-head"><span class="rail-title">ROUTE <b id="railCount">4/12</b></span><span class="rail-note">12 WORLDS</span></div>
+  <div class="rail-nodes" id="railNodes"></div>
+  <div class="rail-ends"><span>HAVEN</span><span>VELA GATE</span></div>
 </div>
 
 <div id="coverToast" class="cover-toast hidden"></div>
@@ -35,7 +41,7 @@
   </div>
   <div class="vital">
     <div class="vital-line"><span class="vital-label">RELICS</span><span class="vital-value" id="relicValue">3/6</span></div>
-    <div class="pips" id="relicPips"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="pips" id="relicPips"><i><svg viewBox="0 0 20 22"><polygon points="10,1 19,6 19,16 10,21 1,16 1,6"/></svg></i><i><svg viewBox="0 0 20 22"><polygon points="10,1 19,6 19,16 10,21 1,16 1,6"/></svg></i><i><svg viewBox="0 0 20 22"><polygon points="10,1 19,6 19,16 10,21 1,16 1,6"/></svg></i><i><svg viewBox="0 0 20 22"><polygon points="10,1 19,6 19,16 10,21 1,16 1,6"/></svg></i><i><svg viewBox="0 0 20 22"><polygon points="10,1 19,6 19,16 10,21 1,16 1,6"/></svg></i><i><svg viewBox="0 0 20 22"><polygon points="10,1 19,6 19,16 10,21 1,16 1,6"/></svg></i></div>
   </div>
   <div class="vital">
     <div class="vital-line"><span class="vital-label">DAY</span><span class="vital-value" id="dayValue">9 · 20:10</span></div>
@@ -44,6 +50,7 @@
 </div>
 
 <div class="hud-panel log-panel" id="logPanel">
+  <div class="log-head">SURVEY LOG</div>
   <div class="log-list" id="logList"></div>
 </div>
 
@@ -72,6 +79,7 @@
       <span class="branch-gain" id="coverScanGain">+230 DATA · 92% RELIC · ION −12 FUEL</span>
     </div>
     <div class="card-fuel" id="coverFuel">AFTER JUMP 54 FUEL · GATE NEEDS 24</div>
+    <div class="card-remedy" id="coverRemedy">CINDER DETOUR · SCOOP +30 · 14 SPARE</div>
   </div>
   <div class="card-deadline" id="cardDeadline">SCAN RESOLVES 0:12</div>
   <div class="card-hint" id="cardHint">SCAN 18H · 4/6 RELICS</div>
@@ -95,6 +103,7 @@
 </div>
 
 <div id="discoveryCard" class="discovery-card hidden">
+  <canvas id="discGlyph" class="disc-glyph" width="120" height="120"></canvas>
   <div class="disc-eyebrow" id="discEyebrow">RELIC FOUND</div>
   <div class="disc-name" id="discName">VEYRA II</div>
   <div class="disc-line" id="discLine">BLOOM</div>
@@ -127,6 +136,10 @@
     <div class="end-restart">PRESS R TO RESTART</div>
     <button id="restartBtn" class="restart-btn">RESTART</button>
   </div>
+</div>
+
+<div id="shotCursor" class="shot-cursor" aria-hidden="true">
+  <svg viewBox="0 0 26 32"><path d="M2 2 L2 26 L8.5 20 L13 30 L18 28 L13.5 18 L23 18 Z" fill="#f7fbff" stroke="#050a12" stroke-width="2" stroke-linejoin="round"/></svg>
 </div>
 
 <div id="toast" class="toast hidden"></div>
