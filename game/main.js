@@ -92,7 +92,7 @@ export class VelaReach {
       at: "haven",
       selected: "orun",
       log: [
-        { site: "DAY 9 · 18:40 · VEYRA II", text: "· BLOOM · +1 RELIC · +140 DATA", tone: "relic" },
+        { site: "DAY 9 · 18:40 · VEYRA II", text: "· BLOOM · +1 RELIC", tone: "relic" },
         { site: "DAY 9 · 12:20 · SABLE", text: "· METEOR DEBRIS · −18 HULL", tone: "danger" },
       ],
       ship: { x: 665, y: 500, angle: -0.55, scale: 0.44, thrust: 0.96, rcs: 0.8 },
@@ -124,7 +124,7 @@ export class VelaReach {
       ],
       ship: { x: 900, y: 620, angle: -1.6, scale: 0.42, thrust: 0.85, rcs: 0.8 },
       focus: { site: "orun", x: 700, y: 410, radius: 195 },
-      beam: { site: "orun", t: 0.7, to: { x: 700, y: 410 } },
+      beam: { site: "orun", t: 1, to: { x: 700, y: 410 } },
       mapLabels: [],
       showRange: false,
       scanBeam: true,
@@ -176,14 +176,14 @@ export class VelaReach {
         { site: "CINDER", text: "· SCOOP +30 FUEL", tone: "fuel" },
         { site: "VELA GATE", text: "· SIX SLOTS LIT", tone: "event" },
       ],
-      ship: { x: 691, y: 420, angle: -0.52, scale: 0.5, thrust: 0.9, rcs: 0.8 },
+      ship: { x: 700, y: 412, angle: -0.52, scale: 0.52, thrust: 0.9, rcs: 0.8 },
       routeHistory: ["veyra", "orun", "sable", "iora", "anvil"],
       mapLabels: [],
       showRange: false,
       showUpgrades: true,
       gateMode: true,
       gateOpen: true,
-      gateView: { x: 760, y: 370, radius: 160, t: 1, ignite: 6 },
+      gateView: { x: 760, y: 300, radius: 260, t: 1, ignite: 6 },
     });
   }
 
@@ -254,7 +254,7 @@ export class VelaReach {
     state.mode = "gateApproach";
     state.gateOpen = true;
     state.gateApproach = { started: performance.now(), duration: 2500 };
-    state.gateView = { x: 760, y: 380, radius: 60, t: 0, ignite: 0 };
+    state.gateView = { x: 760, y: 300, radius: 60, t: 0, ignite: 0 };
     state.selected = "gate";
     state.showUpgrades = false;
     state.discovery = null;
@@ -271,7 +271,7 @@ export class VelaReach {
     const t = Math.min(1, elapsed / approach.duration);
     const eased = 1 - Math.pow(1 - t, 3);
     state.gateView.t = t;
-    state.gateView.radius = 60 + 100 * eased;
+    state.gateView.radius = 60 + 200 * eased;
     state.gateView.ignite = Math.min(6, Math.ceil(t * 6));
     if (t >= 1) {
       state.gateApproach = null;

@@ -330,7 +330,7 @@ button {
 
 .pips {
   display: flex;
-  gap: 4px;
+  gap: 6px;
   height: 8px;
   margin-top: 3px;
 }
@@ -338,8 +338,8 @@ button {
 .pips i {
   flex: 1;
   border-radius: 2px;
-  background: rgba(120, 200, 255, 0.12);
-  border: 1px solid rgba(120, 200, 255, 0.16);
+  background: rgba(120, 200, 255, 0.06);
+  border: 1px solid rgba(120, 200, 255, 0.10);
 }
 
 .pips i.lit {
@@ -869,14 +869,13 @@ button {
 
 .gate-title {
   position: absolute;
-  left: 760px;
-  top: 58px;
-  transform: translateX(-50%);
+  left: 44px;
+  top: 96px;
   font-family: var(--font);
-  font-size: 84px;
+  font-size: 54px;
   line-height: 1;
   font-weight: 800;
-  letter-spacing: 9px;
+  letter-spacing: 5px;
   color: #ffb347;
   text-shadow:
     0 0 60px rgba(255, 179, 71, 0.46),
@@ -1373,7 +1372,7 @@ body[data-mode="scan"] .pips {
 body[data-mode="scan"] .discovery-card {
   left: 24px;
   top: 140px;
-  width: 560px;
+  width: 470px;
 }
 
 body[data-mode="scan"] .disc-eyebrow {
@@ -1381,7 +1380,7 @@ body[data-mode="scan"] .disc-eyebrow {
 }
 
 body[data-mode="scan"] .disc-name {
-  font-size: 46px;
+  font-size: 34px;
 }
 
 body[data-mode="scan"] .disc-line {
@@ -1389,13 +1388,21 @@ body[data-mode="scan"] .disc-line {
 }
 
 body[data-mode="scan"] .disc-reward {
-  font-size: 42px;
+  font-size: 56px;
 }
 
 body[data-mode="scan"] .disc-carried,
-body[data-mode="scan"] .disc-data,
+body[data-mode="scan"] .disc-data {
+  display: none;
+}
+
 body[data-mode="scan"] .disc-next {
-  font-size: 30px;
+  font-size: 26px;
+  padding: 6px 14px 7px;
+  background: transparent;
+  border: 1px solid rgba(111, 242, 255, 0.55);
+  color: #6ff2ff;
+  box-shadow: none;
 }
 
 body[data-mode="scan"] .site-card {
@@ -1479,15 +1486,33 @@ body[data-mode="scan"] .jump-btn {
 }
 
 body[data-mode="scan"] .log-panel {
-  left: 24px;
-  top: 530px;
-  bottom: auto;
-  width: 770px;
-  height: 152px;
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: 0;
+  width: auto;
+  height: 46px;
+  padding: 9px 22px 0;
+  border: 0;
+  border-top: 1px solid rgba(120, 200, 255, 0.22);
+  border-radius: 0;
+  background: linear-gradient(180deg, rgba(6, 10, 20, 0.70), rgba(4, 7, 14, 0.96));
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body[data-mode="scan"] .log-panel::before,
+body[data-mode="scan"] .log-panel::after {
+  display: none;
 }
 
 body[data-mode="scan"] .log-line {
-  font-size: 32px;
+  font-size: 26px;
+}
+
+body[data-mode="scan"] .log-line:nth-child(2) {
+  display: none;
 }
 
 /* gate: ring centre-right, slim refit rail left, log lower-left */
@@ -1544,7 +1569,7 @@ body[data-mode="lose"] .footer-strip {
 body[data-mode="cover"] .title-plate {
   left: 24px;
   top: 112px;
-  width: 560px;
+  width: 600px;
   padding: 10px 18px 12px;
   display: grid;
   grid-template-columns: 250px minmax(0, 1fr);
@@ -1580,14 +1605,14 @@ body[data-mode="cover"] .stake.win {
   grid-column: 2;
   grid-row: 3;
   margin-top: 0;
-  font-size: 20px;
+  font-size: 22px;
 }
 
 body[data-mode="cover"] .stake.lose {
   grid-column: 2;
   grid-row: 4;
   margin-top: 0;
-  font-size: 20px;
+  font-size: 22px;
 }
 
 body[data-mode="cover"] .content-line {
@@ -1606,9 +1631,9 @@ body[data-mode="cover"] .content-line {
 body[data-mode="cover"] .control-legend {
   grid-column: 1 / -1;
   grid-row: 6;
-  margin-top: 4px;
-  padding-top: 4px;
-  font-size: 20px;
+  margin-top: 5px;
+  padding-top: 5px;
+  font-size: 21px;
 }
 
 body[data-mode="cover"] .cover-toast {
@@ -1663,12 +1688,17 @@ body[data-mode="cover"] .days-left {
 
 body[data-mode="cover"] .bar {
   margin-top: 2px;
-  background: rgba(4, 8, 18, 0.82);
-  box-shadow: inset 0 0 0 1px rgba(160, 190, 220, 0.42);
+  background: rgba(1, 3, 9, 0.92);
+  box-shadow: inset 0 0 0 1px rgba(175, 205, 235, 0.55);
 }
 
 body[data-mode="cover"] .bar.hull {
-  background: rgba(4, 8, 18, 0.82);
+  background: rgba(1, 3, 9, 0.92);
+}
+
+body[data-mode="cover"] .bar.hull i {
+  background: linear-gradient(90deg, #7f90a6, #d7e2ee);
+  box-shadow: 0 0 3px rgba(216, 222, 233, 0.10);
 }
 
 body[data-mode="cover"] .bar.fuel {
@@ -1687,15 +1717,16 @@ body[data-mode="cover"] .pips {
 
 body[data-mode="cover"] .log-panel {
   left: 24px;
-  bottom: 24px;
-  width: 640px;
-  height: 100px;
-  padding: 10px 14px;
+  bottom: 22px;
+  width: 664px;
+  height: 92px;
+  padding: 11px 16px;
+  background: rgba(6, 10, 20, 0.78);
 }
 
 body[data-mode="cover"] .log-line {
-  font-size: 21px;
-  line-height: 1.12;
+  font-size: 23px;
+  line-height: 1.08;
 }
 
 body[data-mode="cover"] .log-list {
@@ -1708,7 +1739,7 @@ body[data-mode="cover"] .site-card {
   bottom: 24px;
   top: auto;
   width: 452px;
-  height: 330px;
+  height: 272px;
   padding: 10px 16px 12px;
   display: flex;
   flex-direction: column;
@@ -1720,12 +1751,12 @@ body[data-mode="cover"] .site-head {
 }
 
 body[data-mode="cover"] .site-name {
-  font-size: 46px;
+  font-size: 34px;
 }
 
-body[data-mode="cover"] .site-kind {
-  font-size: 20px;
-  color: rgba(242, 238, 228, 0.72);
+body[data-mode="cover"] .site-kind,
+body[data-mode="cover"] #coverJumpGain {
+  display: none;
 }
 
 body[data-mode="cover"] .site-actions {
@@ -1735,6 +1766,19 @@ body[data-mode="cover"] .site-actions {
 body[data-mode="cover"] .jump-btn {
   height: 46px;
   font-size: 30px;
+}
+
+body[data-mode="cover"] #coverJumpGain {
+  display: none;
+}
+
+body[data-mode="cover"] .stake.win,
+body[data-mode="cover"] .stake.lose {
+  font-size: 22px;
+}
+
+body[data-mode="cover"] .control-legend {
+  font-size: 21px;
 }
 
 body[data-mode="cover"] .site-stats,
@@ -1782,7 +1826,38 @@ body[data-mode="cover"] .cover-branches {
 .branch-key b {
   display: inline-block;
   min-width: 22px;
-  margin-left: 4px;
+  margin-left: 7px;
+  padding: 2px 5px 3px;
+  border: 1px solid rgba(242, 238, 228, 0.55);
+  border-radius: 4px;
+  background: rgba(242, 238, 228, 0.10);
+  font-size: 18px;
+  line-height: 1;
+  text-align: center;
+  color: #f2eee4;
+}
+
+.branch-cost {
+  grid-area: cost;
+  justify-selfpadding-top: 0;
+}
+
+.branch-key {
+  grid-area: key;
+  padding-right: 10px;
+  font-family: var(--cond);
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #ffb347;
+  white-space: nowrap;
+}
+
+.branch-key b {
+  display: inline-block;
+  min-width: 22px;
+  margin-left: 7px;
   padding: 2px 5px 3px;
   border: 1px solid rgba(242, 238, 228, 0.55);
   border-radius: 4px;

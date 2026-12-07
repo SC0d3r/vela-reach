@@ -495,8 +495,8 @@ function drawGate(ctx, gate, state, view = null, showSlots = true) {
     ? Math.min(6, view.ignite ?? 0)
     : (state.gateOpen ? 6 : Math.min(6, state.relics || 0));
   const glow = ctx.createRadialGradient(x, y, 6, x, y, r * 2.6);
-  glow.addColorStop(0, "rgba(111,242,255,0.10)");
-  glow.addColorStop(0.5, "rgba(255,179,71,0.07)");
+  glow.addColorStop(0, "rgba(111,242,255,0.14)");
+  glow.addColorStop(0.5, "rgba(255,179,71,0.09)");
   glow.addColorStop(1, "rgba(255,179,71,0)");
   ctx.fillStyle = glow;
   ctx.beginPath();
@@ -538,6 +538,7 @@ function drawGate(ctx, gate, state, view = null, showSlots = true) {
     ctx.setLineDash([]);
     ctx.restore();
   }
+
 
   const torus = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
   torus.addColorStop(0, "#ffe9c4");
@@ -588,40 +589,79 @@ function drawGate(ctx, gate, state, view = null, showSlots = true) {
     ctx.restore();
   }
 
-  const core = ctx.createRadialGradient(x, y, 0, x, y, r * 0.7);
-  core.addColorStop(0, "rgba(111,242,255,0.10)");
-  core.addColorStop(0.7, "rgba(6,10,20,0.28)");
-  core.addColorStop(1, "rgba(2,4,10,0.62)");
+  // Aperture: an open portal, not tinted glass. The centre stays see-through
+  // (stars read through it) and darkens only toward the inner wall.
+  const core = ctx.createRadialGradient(x, y, r * 0.04, x, y, r * 0.98);
+  core.addColorStop(0, "rgba(126,222,255,0.10)");
+  core.addColorStop(0.5, "rgba(8,16,30,0.16)");
+  core.addColorStop(0.84, "rgba(4,8,16,0.60)");
+  core.addColorStop(1, "rgba(2,4,10,0.88)");
   ctx.fillStyle = core;
   ctx.beginPath();
   ctx.arc(x, y, r - 5 * k, 0, Math.PI * 2);
   ctx.fill();
 
-  const dx = x + r * 0.34;
-  const dy = y - r * 0.26;
-  const destGlow = ctx.createRadialGradient(dx, dy, 2, dx, dy, r * 0.5);
-  destGlow.addColorStop(0, "rgba(255,233,196,0.32)");
-  destGlow.addColorStop(0.38, "rgba(111,242,255,0.12)");
-  destGlow.addColorStop(1, "rgba(111,242,255,0)");
-  ctx.fillStyle = destGlow;
-  ctx.beginPath();
-  ctx.arc(dx, dy, r * 0.5, 0, Math.PI * 2);
-  ctx.fill();
+  if (view) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, r - 6 * k, 0, Math.PI * 2);
+    ctx.clip();
+    // An opening is darker than the sky it opens onto, lit by one off-centre
+    // source, with a dark inner lip: a bright centre reads as frosted glass.
+    ctx.fillStyle = "rgba(3,6,12,0.55)";
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    const far = ctx.createRadialGradient(x + r * 0.16, y - r * 0.18, 2, x + r * 0.16, y - r * 0.18, r * 0.62);
+    far.addColorStop(0, "rgba(150,215,255,0.26)");
+    far.addColorStop(0.45, "rgba(96,170,220,0.09)");
+    far.addColorStop(1, "rgba(96,170,220,0)");
+    ctx.globalCompositeOperation = "lighter";
+    ctx.fillStyle = far;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    ctx.globalCompositeOperation = "source-over";
+    for (let i = 0; i < 22; i += 1) {
+      const a = i * 2.399963;
+      const d = (0.10 + ((i * 37) % 100) / 100 * 0.78) * r;
+      const sx = x + Math.cos(a) * d;
+      const sy = y + Math.sin(a) * d;
+      const big = i % 7 === 0;
+      ctx.fillStyle = `rgba(238,248,255,${0.35 + (i % 4) * 0.12})`;
+      ctx.fillRect(sx, sy, big ? 2.4 : 1.2, big ? 2.4 : 1.2);
+    }
+    const lip = ctx.createRadialGradient(x, y, r * 0.72, x, y, r - 2 * k);
+    lip.addColorStop(0, "rgba(0,0,0,0)");
+    lip.addColorStop(1, "rgba(0,0,0,0.62)");
+    ctx.fillStyle = lip;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    ctx.restore();
+  }
 
-  const pr = Math.max(8, r * 0.12);
-  const destBody = ctx.createRadialGradient(dx - pr * 0.4, dy - pr * 0.45, pr * 0.1, dx, dy, pr);
-  destBody.addColorStop(0, "#f7f0d8");
-  destBody.addColorStop(0.55, "#8fb6c9");
-  destBody.addColorStop(1, "#0a2638");
-  ctx.fillStyle = destBody;
-  ctx.beginPath();
-  ctx.arc(dx, dy, pr, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = "rgba(158,247,255,0.55)";
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.arc(dx, dy, pr, Math.PI * 0.72, Math.PI * 1.5);
-  ctx.stroke();
+  if (!view) {
+    const dx = x + r * 0.34;
+    const dy = y - r * 0.26;
+    const destGlow = ctx.createRadialGradient(dx, dy, 2, dx, dy, r * 0.5);
+    destGlow.addColorStop(0, "rgba(255,233,196,0.32)");
+    destGlow.addColorStop(0.38, "rgba(111,242,255,0.12)");
+    destGlow.addColorStop(1, "rgba(111,242,255,0)");
+    ctx.fillStyle = destGlow;
+    ctx.beginPath();
+    ctx.arc(dx, dy, r * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    const pr = Math.max(8, r * 0.12);
+    const destBody = ctx.createRadialGradient(dx - pr * 0.4, dy - pr * 0.45, pr * 0.1, dx, dy, pr);
+    destBody.addColorStop(0, "#f7f0d8");
+    destBody.addColorStop(0.55, "#8fb6c9");
+    destBody.addColorStop(1, "#0a2638");
+    ctx.fillStyle = destBody;
+    ctx.beginPath();
+    ctx.arc(dx, dy, pr, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(158,247,255,0.55)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(dx, dy, pr, Math.PI * 0.72, Math.PI * 1.5);
+    ctx.stroke();
+  }
 
   ctx.save();
   ctx.strokeStyle = "rgba(255,255,255,0.30)";
@@ -894,6 +934,8 @@ function drawLabel(ctx, text, x, y, color, align = "center", size = 28) {
   ctx.lineJoin = "round";
   ctx.strokeStyle = "rgba(3,6,12,0.92)";
   ctx.strokeText(text, x, y);
+  ctx.shadowColor = "rgba(2,4,10,0.85)";
+  ctx.shadowBlur = 8;
   ctx.fillStyle = color;
   ctx.fillText(text, x, y);
   ctx.restore();
@@ -969,7 +1011,7 @@ function drawVignette(ctx) {
   ctx.fillRect(0, 0, CANVAS.w, CANVAS.h);
   const floor = ctx.createLinearGradient(0, 640, 0, 800);
   floor.addColorStop(0, "rgba(2,4,10,0)");
-  floor.addColorStop(1, "rgba(2,4,10,0.38)");
+  floor.addColorStop(1, "rgba(2,4,10,0.24)");
   ctx.fillStyle = floor;
   ctx.fillRect(0, 640, CANVAS.w, 160);
 }
@@ -1027,6 +1069,126 @@ function drawBigPlanet(ctx, site, cx, cy, r) {
     ctx.ellipse(cx, y, r * 1.1, r * 0.075, 0.04, 0, Math.PI * 2);
     ctx.fill();
   }
+
+  // Surface grain: broad dark basins, crater dishes with a lit rim, and fine dust.
+  const grain = (n) => {
+    const v = Math.sin(n * 91.73 + 41.19) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  for (let i = 0; i < 6; i += 1) {
+    const a = grain(i * 5 + 0.5) * Math.PI * 2;
+    const d = Math.sqrt(grain(i * 5 + 1.5)) * 0.72;
+    const mx = cx + Math.cos(a) * d * r;
+    const my = cy + Math.sin(a) * d * r;
+    const mr = r * (0.09 + grain(i * 5 + 2.5) * 0.15);
+    const basin = ctx.createRadialGradient(mx, my, mr * 0.1, mx, my, mr);
+    basin.addColorStop(0, "rgba(26,10,6,0.17)");
+    basin.addColorStop(0.62, "rgba(26,10,6,0.09)");
+    basin.addColorStop(1, "rgba(26,10,6,0)");
+    ctx.fillStyle = basin;
+    ctx.beginPath();
+    ctx.ellipse(mx, my, mr, mr * (0.62 + grain(i + 9) * 0.3), grain(i + 4) * Math.PI, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (let i = 0; i < 58; i += 1) {
+    const a = grain(i * 7 + 3.1) * Math.PI * 2;
+    const d = Math.sqrt(grain(i * 7 + 4.7)) * 0.96;
+    const cr = r * (0.008 + Math.pow(grain(i * 7 + 5.3), 2.2) * 0.045);
+    const x = cx + Math.cos(a) * d * r;
+    const y = cy + Math.sin(a) * d * r;
+    const dish = ctx.createRadialGradient(x - cr * 0.35, y - cr * 0.35, cr * 0.08, x, y, cr);
+    dish.addColorStop(0, "rgba(18,7,4,0.38)");
+    dish.addColorStop(0.58, "rgba(20,8,4,0.20)");
+    dish.addColorStop(1, "rgba(20,8,4,0)");
+    ctx.fillStyle = dish;
+    ctx.beginPath();
+    ctx.arc(x, y, cr, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,214,160,0.17)";
+    ctx.lineWidth = Math.max(0.7, cr * 0.16);
+    ctx.beginPath();
+    ctx.arc(x, y, cr * 0.9, Math.PI * 0.65, Math.PI * 1.35);
+    ctx.stroke();
+  }
+
+  const rocky = site.id ? site.id === "orun" : true;
+  if (rocky) {
+    // Landmark relief: three impact craters with high-contrast rims, sized to
+    // survive the contact-sheet downscale (the biggest is ~0.23 of the radius).
+    const bigCraters = [
+      { x: cx - r * 0.36, y: cy + r * 0.16, rr: r * 0.21, squash: 0.72, peak: true },
+      { x: cx - r * 0.70, y: cy - r * 0.18, rr: r * 0.14, squash: 0.64, peak: true },
+      { x: cx + r * 0.10, y: cy - r * 0.52, rr: r * 0.12, squash: 0.60, peak: false },
+    ];
+    for (const c of bigCraters) {
+      const rx = c.rr;
+      const ry = c.rr * c.squash;
+      const floor = ctx.createRadialGradient(c.x - rx * 0.3, c.y - ry * 0.3, rx * 0.05, c.x, c.y, rx);
+      floor.addColorStop(0, "rgba(8,3,2,0.84)");
+      floor.addColorStop(0.6, "rgba(18,8,4,0.50)");
+      floor.addColorStop(0.92, "rgba(26,11,6,0.20)");
+      floor.addColorStop(1, "rgba(28,12,6,0)");
+      ctx.fillStyle = floor;
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sunlit inner wall, lower right. Light sits bottom-right everywhere on
+      // this body, so every lit edge below is drawn on the same side.
+      ctx.strokeStyle = "rgba(255,238,205,0.30)";
+      ctx.lineWidth = Math.max(3, rx * 0.115);
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y, rx * 0.93, ry * 0.93, 0, Math.PI * 0.02, Math.PI * 0.62);
+      ctx.stroke();
+
+      // Shadowed inner wall, upper left.
+      ctx.strokeStyle = "rgba(6,2,0,0.64)";
+      ctx.lineWidth = Math.max(2.6, rx * 0.105);
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y, rx * 0.93, ry * 0.93, 0, Math.PI * 0.96, Math.PI * 1.58);
+      ctx.stroke();
+
+      // Raised ejecta rim. Light is upper-left on this body, so the ridge is
+      // bright where it faces the light and dark where it turns away, and a
+      // hard 2 px crest line is what survives the contact sheet's 60% scale.
+      ctx.strokeStyle = "rgba(255,241,216,0.22)";
+      ctx.lineWidth = Math.max(2, rx * 0.075);
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y, rx * 1.05, ry * 1.05, 0, Math.PI * 0.94, Math.PI * 1.50);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,247,230,0.28)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y, rx * 1.02, ry * 1.02, 0, Math.PI * 0.96, Math.PI * 1.44);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(10,4,2,0.34)";
+      ctx.lineWidth = Math.max(1.6, rx * 0.055);
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y, rx * 1.05, ry * 1.05, 0, Math.PI * 0.06, Math.PI * 0.56);
+      ctx.stroke();
+
+      if (c.peak) {
+        ctx.fillStyle = "rgba(255,220,172,0.34)";
+        ctx.beginPath();
+        ctx.ellipse(c.x, c.y, rx * 0.12, ry * 0.12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(10,4,2,0.40)";
+        ctx.beginPath();
+        ctx.ellipse(c.x + rx * 0.05, c.y + ry * 0.08, rx * 0.16, ry * 0.10, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  for (let i = 0; i < 240; i += 1) {
+    const a = grain(i * 3 + 0.7) * Math.PI * 2;
+    const d = Math.sqrt(grain(i * 3 + 1.9)) * 0.98;
+    const x = cx + Math.cos(a) * d * r;
+    const y = cy + Math.sin(a) * d * r;
+    const s = 0.6 + grain(i * 3 + 2.3) * 1.4;
+    ctx.fillStyle = i % 3 === 0 ? "rgba(255,214,160,0.05)" : "rgba(22,9,5,0.07)";
+    ctx.fillRect(x, y, s, s * 0.7);
+  }
   for (let i = 0; i < 26; i += 1) {
     const a = i * 2.37;
     const d = r * (0.12 + ((i * 7) % 100) / 100 * 0.78);
@@ -1076,8 +1238,9 @@ function drawScanBeam(ctx, state) {
   };
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
-  ctx.strokeStyle = "rgba(111,242,255,0.20)";
-  ctx.lineWidth = 36;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(111,242,255,0.22)";
+  ctx.lineWidth = 30;
   ctx.beginPath();
   ctx.moveTo(from.x, from.y);
   ctx.lineTo(tip.x, tip.y);
@@ -1088,17 +1251,17 @@ function drawScanBeam(ctx, state) {
   grad.addColorStop(0.82, "rgba(220,255,255,0.95)");
   grad.addColorStop(1, "rgba(255,255,255,0)");
   ctx.strokeStyle = grad;
-  ctx.lineWidth = 18;
+  ctx.lineWidth = 12;
   ctx.beginPath();
   ctx.moveTo(from.x, from.y);
   ctx.lineTo(tip.x, tip.y);
   ctx.stroke();
   const back = {
-    x: tip.x - (to.x - from.x) * 0.09,
-    y: tip.y - (to.y - from.y) * 0.09,
+    x: tip.x - (to.x - from.x) * 0.035,
+    y: tip.y - (to.y - from.y) * 0.035,
   };
   ctx.strokeStyle = "rgba(235,255,255,0.62)";
-  ctx.lineWidth = 24;
+  ctx.lineWidth = 8;
   ctx.beginPath();
   ctx.moveTo(back.x, back.y);
   ctx.lineTo(tip.x, tip.y);
@@ -1106,7 +1269,7 @@ function drawScanBeam(ctx, state) {
   const pulse = 0.8 + 0.2 * Math.sin(clock * 12);
   ctx.fillStyle = "rgba(255,255,255,0.95)";
   ctx.beginPath();
-  ctx.arc(tip.x, tip.y, 10 * pulse, 0, Math.PI * 2);
+  ctx.arc(tip.x, tip.y, 4 * pulse, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = `rgba(111,242,255,${0.16 + (1 - t) * 0.38})`;
   ctx.lineWidth = 2;
@@ -1130,27 +1293,70 @@ function drawScanScene(ctx, state) {
     } else {
       drawBigPlanet(ctx, site, focus.x, focus.y, focus.radius);
     }
+    // Reticle: a bracket set that survives the 250 px cell. The halo stays
+    // thin so the marker never reads as a third crater, cardinal ticks give
+    // it crosshair grammar, and the progress arc reports the scan on its own.
+    const mx = focus.x;
+    const my = focus.y;
     ctx.save();
-    ctx.strokeStyle = "rgba(111,242,255,0.80)";
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(4,10,16,0.42)";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(mx, my, 40, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(150,250,255,0.98)";
+    ctx.lineWidth = 4.5;
     for (let i = 0; i < 4; i += 1) {
-      const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      const a = (i / 4) * Math.PI * 2;
       ctx.beginPath();
-      ctx.arc(focus.x, focus.y, 50, a - 0.22, a + 0.22);
+      ctx.arc(mx, my, 40, a - 0.22, a + 0.22);
       ctx.stroke();
     }
-    ctx.strokeStyle = "rgba(111,242,255,0.85)";
+    ctx.lineWidth = 4;
+    for (let i = 0; i < 4; i += 1) {
+      const a = (i / 4) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(mx + Math.cos(a) * 27, my + Math.sin(a) * 27);
+      ctx.lineTo(mx + Math.cos(a) * 34, my + Math.sin(a) * 34);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(150,250,255,0.35)";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(mx, my, 20, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(150,250,255,0.18)";
     ctx.lineWidth = 2;
-    for (let i = 0; i < 4; i += 1) {
-      const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-      ctx.beginPath();
-      ctx.moveTo(focus.x + Math.cos(a) * 58, focus.y + Math.sin(a) * 58);
-      ctx.lineTo(focus.x + Math.cos(a) * 72, focus.y + Math.sin(a) * 72);
-      ctx.stroke();
-    }
+    ctx.beginPath();
+    ctx.arc(mx, my, 13, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(198,255,255,0.55)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(mx, my, 47, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * 0.92);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(4,10,16,0.72)";
+    ctx.beginPath();
+    ctx.arc(mx, my, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(198,255,255,1)";
+    ctx.beginPath();
+    ctx.arc(mx, my, 4.5, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
   drawScanBeam(ctx, state);
+  if (focus && site) {
+    // The pip is drawn last: the beam must land on it, not cover it.
+    ctx.fillStyle = "rgba(4,10,16,0.85)";
+    ctx.beginPath();
+    ctx.arc(focus.x, focus.y, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(198,255,255,1)";
+    ctx.beginPath();
+    ctx.arc(focus.x, focus.y, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
   drawVignette(ctx);
   drawShipLayer(ctx, state);
 }
@@ -1175,7 +1381,14 @@ function drawGateScene(ctx, state) {
   ctx.fill();
   ctx.restore();
 
+  // Squash the whole gate on one axis so the ring reads as a vast disc seen
+  // at an angle, not a flat emblem pasted on the sky.
+  ctx.save();
+  ctx.translate(view.x, view.y);
+  ctx.scale(1, 0.70);
+  ctx.translate(-view.x, -view.y);
   drawGate(ctx, GATE, state, view);
+  ctx.restore();
 
   if (state.gateApproach && state.ship) {
     const ship = state.ship;
@@ -1194,7 +1407,14 @@ function drawGateScene(ctx, state) {
 
   drawVignette(ctx);
   drawShipLayer(ctx, state);
-  if (view) drawGateForeground(ctx, view);
+  if (view) {
+    ctx.save();
+    ctx.translate(view.x, view.y);
+    ctx.scale(1, 0.70);
+    ctx.translate(-view.x, -view.y);
+    drawGateForeground(ctx, view);
+    ctx.restore();
+  }
 }
 
 function drawCoverScene(ctx, state) {
@@ -1220,21 +1440,6 @@ function drawCoverBody(ctx) {
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.clip();
-  for (let i = 0; i < 16; i += 1) {
-    const y = cy - r * 0.56 + i * r * 0.09;
-    ctx.strokeStyle = i % 2 ? "rgba(255,179,71,0.075)" : "rgba(42,16,8,0.11)";
-    ctx.lineWidth = 2 + (i % 3);
-    ctx.beginPath();
-    ctx.ellipse(cx - r * 0.08, y, r * 1.05, r * 0.036, 0.03, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  for (let i = 0; i < 7; i += 1) {
-    ctx.strokeStyle = "rgba(255,206,138,0.11)";
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(cx - r * 0.34, cy + r * 0.26 + i * 13, r * (0.42 + i * 0.05), 0.12, 1.02);
-    ctx.stroke();
-  }
   const term = ctx.createLinearGradient(cx - r * 0.2, cy, cx + r, cy);
   term.addColorStop(0, "rgba(2,4,10,0)");
   term.addColorStop(0.55, "rgba(2,4,10,0.18)");
@@ -1276,8 +1481,28 @@ function drawCoverRoute(ctx, state) {
   const segments = [
     { from: veyra, to: sable, control: { x: 470, y: 470 }, color: "#ffb347", alpha: 0.82, width: 2.6, dash: [9, 8] },
     { from: sable, to: orun, control: { x: 625, y: 612 }, color: "#ffb347", alpha: 0.82, width: 2.6, dash: [9, 8] },
-    { from: orun, to: gate, control: { x: 985, y: 262 }, color: "#6ff2ff", alpha: 0.85, width: 2.8, dash: [5, 9] },
+    { from: orun, to: gate, control: { x: 985, y: 214 }, color: "#6ff2ff", alpha: 0.85, width: 2.8, dash: [5, 9] },
   ];
+  // Short cyan spur from the ship's tail to the ORUN B marker, so the ship
+  // visibly terminates the jump route instead of riding the amber one. The
+  // tail is derived from the ship's own transform, so the line starts on the
+  // nozzle at any heading.
+  let spurTail = null;
+  if (ship) {
+    const ca = Math.cos(ship.angle || 0);
+    const sa = Math.sin(ship.angle || 0);
+    const reach = 188 * (ship.scale || 1);
+    spurTail = { x: ship.x - reach * ca, y: ship.y - reach * sa };
+    segments.push({
+      from: spurTail,
+      to: orun,
+      control: { x: 646, y: 536 },
+      color: "#6ff2ff",
+      alpha: 0.92,
+      width: 3.2,
+      dash: [6, 8],
+    });
+  }
   for (const segment of segments) {
     ctx.save();
     ctx.strokeStyle = "rgba(2,4,10,0.64)";
@@ -1289,6 +1514,16 @@ function drawCoverRoute(ctx, state) {
     ctx.restore();
     drawRoute(ctx, segment.from, segment.to, segment.control, segment.color, segment.width, segment.alpha, segment.dash);
   }
+  // Anchor dots: the tail is the shared origin of the cyan network.
+  if (spurTail) {
+    ctx.fillStyle = "#6ff2ff";
+    ctx.beginPath();
+    ctx.arc(spurTail.x, spurTail.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(orun.x, orun.y, 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 function drawCoverMarkers(ctx, state) {
@@ -1297,8 +1532,7 @@ function drawCoverMarkers(ctx, state) {
   if (veyra) drawSite(ctx, { ...veyra, x: 480, y: 380 }, state);
   if (sable) drawSite(ctx, { ...sable, x: 560, y: 540 }, state);
   drawLabel(ctx, "VEYRA II", 480, 422, "#fff4cc", "center", 20);
-  drawLabel(ctx, "SABLE REACH", 560, 500, "#fff4cc", "center", 20);
-  drawLabel(ctx, "VELA GATE", 1160, 344, "#6ff2ff", "center", 22);
+  drawLabel(ctx, "SABLE REACH", 538, 552, "#fff4cc", "right", 20);
 }
 
 function drawCoverBeat(ctx, state) {
@@ -1330,12 +1564,7 @@ function drawCoverBeat(ctx, state) {
 
   drawLabel(ctx, "ORUN B", 700, 344, "#ffb347", "left", 46);
   drawLabel(ctx, "RUST DESERT · RELIC 92%", 700, 378, "#f2eee4", "left", 22);
-
-  for (let i = 0; i < 3; i += 1) {
-    const h = 8 + i * 6;
-    ctx.fillStyle = `rgba(111,242,255,${0.48 + i * 0.16})`;
-    ctx.fillRect(700 + i * 9, 618 - h, 5, h);
-  }
+  drawLabel(ctx, "VELA GATE", 1160, 330, "#6ff2ff", "center", 22);
 }
 
 function drawChartedRing(ctx, site, state) {

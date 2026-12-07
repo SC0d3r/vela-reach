@@ -19,18 +19,67 @@ export function setShipPose(next) {
   pose = { ...pose, ...next };
 }
 
-function flame(ctx, x, y, len, width, color, alpha) {
-  const wobble = 0.92 + Math.sin(pose.time * 11 + y) * 0.06 + Math.sin(pose.time * 23) * 0.03;
-  const l = len * wobble * (0.7 + pose.thrust * 0.3);
-  ctx.beginPath();
-  ctx.moveTo(x, y - width / 2);
-  ctx.bezierCurveTo(x - l * 0.34, y - width * 0.72, x - l * 0.72, y - width * 0.24, x - l, y);
-  ctx.bezierCurveTo(x - l * 0.72, y + width * 0.24, x - l * 0.34, y + width * 0.72, x, y + width / 2);
-  ctx.closePath();
-  ctx.fillStyle = color;
-  ctx.globalAlpha = alpha;
-  ctx.fill();
-  ctx.globalAlpha = 1;
+function plume(ctx) {
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  // Ion exhaust: a short diverging cone with a hot core that fades along its
+  // length. Long tapered needles read as ice shards; this reads as thrust.
+  const breathe = 0.92 + Math.sin(pose.time * 9) * 0.05;
+  for (const side of [-1, 1]) {
+    const ny = side * 21;
+    const len = 96 * breathe * (0.8 + pose.thrust * 0.2);
+    const end = -188 - len;
+    const env = ctx.createLinearGradient(-188, 0, end, 0);
+    env.addColorStop(0, "rgba(127,216,232,0.34)");
+    env.addColorStop(0.5, "rgba(127,216,232,0.12)");
+    env.addColorStop(1, "rgba(127,216,232,0)");
+    ctx.fillStyle = env;
+    ctx.beginPath();
+    ctx.moveTo(-188, ny - 15);
+    ctx.quadraticCurveTo(-188 - len * 0.55, ny - 24, end, ny);
+    ctx.quadraticCurveTo(-188 - len * 0.55, ny + 24, -188, ny + 15);
+    ctx.closePath();
+    ctx.fill();
+    const body = ctx.createLinearGradient(-188, 0, end + len * 0.18, 0);
+    body.addColorStop(0, "rgba(191,238,252,0.62)");
+    body.addColorStop(0.55, "rgba(170,232,248,0.22)");
+    body.addColorStop(1, "rgba(170,232,248,0)");
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.moveTo(-188, ny - 8);
+    ctx.quadraticCurveTo(-188 - len * 0.5, ny - 13, end + len * 0.18, ny);
+    ctx.quadraticCurveTo(-188 - len * 0.5, ny + 13, -188, ny + 8);
+    ctx.closePath();
+    ctx.fill();
+    const core = ctx.createLinearGradient(-188, 0, end + len * 0.5, 0);
+    core.addColorStop(0, "rgba(246,254,255,0.95)");
+    core.addColorStop(0.6, "rgba(238,252,255,0.35)");
+    core.addColorStop(1, "rgba(238,252,255,0)");
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.moveTo(-188, ny - 4);
+    ctx.quadraticCurveTo(-188 - len * 0.35, ny - 5.5, end + len * 0.5, ny);
+    ctx.quadraticCurveTo(-188 - len * 0.35, ny + 5.5, -188, ny + 4);
+    ctx.closePath();
+    ctx.fill();
+    const bloom = ctx.createRadialGradient(-190, ny, 1, -190, ny, 20);
+    bloom.addColorStop(0, "rgba(244,253,255,0.60)");
+    bloom.addColorStop(0.45, "rgba(160,230,250,0.18)");
+    bloom.addColorStop(1, "rgba(160,230,250,0)");
+    ctx.fillStyle = bloom;
+    ctx.beginPath();
+    ctx.arc(-190, ny, 20, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // A few drifting motes give the exhaust direction and life.
+  for (let i = 0; i < 6; i += 1) {
+    const t = ((pose.time * 34 + i * 41) % 140) / 140;
+    const mx = -196 - t * 96;
+    const my = (i % 2 ? 1 : -1) * (10 + i * 3.4) + Math.sin(pose.time * 3 + i) * 2.5;
+    ctx.fillStyle = `rgba(224,250,255,${0.30 * (1 - t)})`;
+    ctx.fillRect(mx, my, 2, 2);
+  }
+  ctx.restore();
 }
 
 function trail(ctx) {
@@ -50,33 +99,6 @@ function trail(ctx) {
     ctx.lineTo(-158 - len, y + Math.sin(pose.time * 3 + i) * 4);
     ctx.stroke();
   }
-  ctx.restore();
-}
-
-function plume(ctx) {
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-  const halo = ctx.createRadialGradient(-196, 0, 4, -196, 0, 120);
-  halo.addColorStop(0, "rgba(255,211,140,0.12)");
-  halo.addColorStop(0.45, "rgba(255,179,71,0.05)");
-  halo.addColorStop(1, "rgba(255,179,71,0)");
-  ctx.fillStyle = halo;
-  ctx.beginPath();
-  ctx.arc(-196, 0, 120, 0, Math.PI * 2);
-  ctx.fill();
-  for (const side of [-1, 1]) {
-    flame(ctx, -188, side * 21, 190, 30, "#ffb347", 0.22);
-    flame(ctx, -188, side * 21, 138, 20, "#ffd27a", 0.34);
-    flame(ctx, -188, side * 21, 88, 10, "#ffe9c4", 0.42);
-  }
-  const core = ctx.createRadialGradient(-184, 0, 2, -184, 0, 32);
-  core.addColorStop(0, "rgba(255,233,196,0.40)");
-  core.addColorStop(0.4, "rgba(255,179,71,0.20)");
-  core.addColorStop(1, "rgba(255,138,61,0)");
-  ctx.fillStyle = core;
-  ctx.beginPath();
-  ctx.arc(-184, 0, 32, 0, Math.PI * 2);
-  ctx.fill();
   ctx.restore();
 }
 

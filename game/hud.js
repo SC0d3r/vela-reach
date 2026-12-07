@@ -165,7 +165,10 @@ function renderSiteCard(state) {
     setText("coverScanCost", `${scanTime} HOURS`);
     setText("coverScanGain", scanGain);
     const afterJump = Math.max(0, Math.round(state.fuel) - cost.fuel);
-    setText("coverFuel", `AFTER JUMP ${afterJump} FUEL · GATE NEEDS ${GATE.fuel}`);
+    const scanFuel = hazardActive && hazardUnit === "FUEL"
+      ? Math.max(0, afterJump - hazard.amount)
+      : afterJump;
+    setText("coverFuel", `AFTER JUMP ${afterJump} · SCAN ${scanFuel} · GATE ${GATE.fuel}`);
   } else if (state.mode === "scan") {
     setText("siteCostLabel", "SCAN COST");
     setText("siteJump", `${scanTime} HOURS`);
